@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Guida delle strade della Toscana</title>
+<meta name="claude:search" content="Guida per motociclisti alle strade e ai passi più belli della Toscana. Una mappa con i passi numerati e, per ognuno, una scheda con lunghezza, quota, tornanti, difficoltà, stagione migliore, una sosta consigliata e un pezzo di storia. Stile guida di viaggio, con lo spazio per un timbro.">
+<link rel="stylesheet" href="leaflet/leaflet.css">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap">
+<style>
+/* VOICE: una guida di viaggio da tenere nel giubbotto, calda e diretta.
+   IDEA: la carta stradale e la guida tascabile, con lo spazio per il timbro.
+   PICTURE: la mappa della Toscana con i passi numerati come cartelli stradali.
+   COLOUR and TYPE: terra di Siena, verde cipresso, giallo cartello; Barlow Condensed come i cartelli.
+   LAYOUT: testata, mappa grande, filtri, elenco; la scheda si apre a tutto schermo. */
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#16110e);--ink:light-dark(#22160f,#f3ebe4);--soft:light-dark(#6d5a4d,#bfae9f);
+--siena:light-dark(#a8441f,#c4582f);--cipresso:light-dark(#2f4a2c,#86a77d);--giallo:#f2b705;
+--card:light-dark(#faf6f2,#211915);--line:light-dark(#eadfd5,#3a2c24)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Barlow,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,.num,.chip,.btn{font-family:"Barlow Condensed",Barlow,sans-serif}
+header{background:var(--siena);color:#fff;padding:22px max(5vw,16px) 18px}
+header h1{margin:0;font-size:clamp(32px,7vw,52px);line-height:1.05;text-wrap:balance}
+header p{margin:6px 0 0;font-size:17px;opacity:.92}
+#mappa{height:min(58vh,560px);background:light-dark(#efe6dc,#241b16)}
+.leaflet-container{font:inherit}
+.pin{width:30px;height:30px;border-radius:50%;background:var(--giallo);color:#22160f;border:2px solid #22160f;
+ display:grid;place-items:center;font:700 15px "Barlow Condensed",sans-serif;box-shadow:0 2px 6px #0005}
+.pin.d2{background:#f08a24}.pin.d3{background:#c8321f;color:#fff}
+.band{padding:20px max(5vw,16px);max-width:1240px;margin:0 auto}
+.filtri{display:flex;flex-wrap:wrap;gap:8px}
+.chip{min-height:44px;padding:0 16px;border-radius:22px;border:2px solid var(--line);background:var(--bg);color:var(--ink);font-size:18px;cursor:pointer}
+.chip[aria-pressed=true]{background:var(--cipresso);border-color:var(--cipresso);color:#fff}
+.chip:focus-visible,.btn:focus-visible,.voce:focus-visible{outline:3px solid var(--giallo);outline-offset:2px}
+.elenco{list-style:none;margin:16px 0 0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,320px),1fr));gap:12px}
+.voce{display:flex;gap:14px;align-items:center;width:100%;text-align:left;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:14px;padding:14px;cursor:pointer;font:inherit}
+.voce .pin{flex:none;width:40px;height:40px;font-size:20px}
+.voce b{display:block;font:700 22px/1.1 "Barlow Condensed",sans-serif}
+.voce small{color:var(--soft);font-size:15px}
+.legenda{display:flex;flex-wrap:wrap;gap:14px;margin-top:14px;color:var(--soft);font-size:14px}
+.legenda span{display:inline-flex;align-items:center;gap:6px}.legenda i{width:14px;height:14px;border-radius:50%;border:1px solid #22160f;background:var(--giallo)}
+footer{color:var(--soft);font-size:14px;padding:8px max(5vw,16px) 40px;max-width:1240px;margin:0 auto}
+footer a{color:inherit}
+/* scheda */
+#scheda{position:fixed;inset:0;background:var(--bg);overflow-y:auto;z-index:1000;display:none}
+#scheda.aperta{display:block}
+.testa{background:var(--cipresso);color:#fff;padding:14px max(5vw,16px) 22px}
+.testa .riga{display:flex;justify-content:space-between;gap:8px;align-items:center}
+.btn{min-height:44px;padding:0 16px;border-radius:10px;border:0;background:#fff2;color:inherit;font-size:18px;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center}
+.testa h2{margin:14px 0 2px;font-size:clamp(34px,8vw,52px);line-height:1.05;text-wrap:balance}
+.testa p{margin:0;opacity:.9}
+.pagina{max-width:760px;margin:0 auto;padding:20px max(5vw,16px) 40px}
+.id{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:0}
+.id div{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+.id dt{font-size:13px;color:var(--soft)}.id dd{margin:0;font-weight:600;font-size:17px}
+.id .largo{grid-column:1/-1}
+.pagina h3{font-size:24px;margin:22px 0 4px;color:var(--siena)}
+.pagina p{margin:0;max-width:65ch}
+.timbro{margin:26px auto 6px;width:180px;height:180px;border-radius:50%;border:3px dashed var(--siena);display:grid;place-items:center;text-align:center;color:var(--siena);padding:20px;transform:rotate(-6deg)}
+.timbro b{font:700 22px/1.1 "Barlow Condensed",sans-serif;display:block}
+.timbro small{font-size:13px}
+.azioni{display:flex;flex-wrap:wrap;gap:10px;margin-top:24px}
+.azioni .btn{background:var(--siena);color:#fff}
+.azioni .btn.alt{background:var(--card);color:var(--ink);border:1px solid var(--line)}
+.diffbar{display:inline-flex;gap:3px;vertical-align:middle;margin-left:6px}.diffbar i{width:16px;height:8px;border-radius:2px;background:var(--line)}.diffbar i.on{background:var(--siena)}
+@media(max-width:600px){.id{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+</style>
+</head>
+<body>
+<header>
+  <h1>Guida delle strade della Toscana</h1>
+  <p>Passi e strade da fare in moto, con la loro carta d'identità.</p>
+</header>
+<div id="mappa" role="region" aria-label="Mappa delle strade"></div>
+<main class="band">
+  <div class="filtri" id="filtri"></div>
+  <div class="legenda"><span><i></i>Facile</span><span><i style="background:#f08a24"></i>Media</span><span><i style="background:#c8321f"></i>Impegnativa</span></div>
+  <ul class="elenco" id="elenco"></ul>
+</main>
+<footer>
+  <p>Dati indicativi raccolti da fonti pubbliche: controlla sempre meteo e chiusure prima di partire.
+  Mappa © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>.</p>
+</footer>
+<section id="scheda" aria-live="polite"></section>
+
+<script src="toscana.js"></script>
+<script src="strade.js"></script>
+<script src="leaflet/leaflet.js"></script>
+<script>
+{
+const S = window.STRADE || [];
+S.forEach((s,i)=>s.n=i+1);
+const DIFF = ["","Facile","Media","Impegnativa"];
+const esc = t => String(t).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const zone = ["Tutte", ...new Set(S.map(s=>s.zona))];
+let zona = "Tutte";
+const pinHtml = s => `<span class="pin d${s.diff}">${s.n}</span>`;
+const bar = d => `<span class="diffbar">${[1,2,3].map(k=>`<i class="${k<=d?'on':''}"></i>`).join('')}</span>`;
+
+// mappa
+let map = null, markers = {};
+if (window.L) {
+  map = L.map('mappa',{scrollWheelZoom:false,zoomSnap:.25}).setView([43.45,11.1],7.5);
+  map.attributionControl.setPrefix('<a href="https://leafletjs.com">Leaflet</a>');
+  L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:18,attribution:'© OpenStreetMap'}).addTo(map);
+  if (window.TOSCANA) L.polygon(window.TOSCANA,{color:'#a8441f',weight:2,fillColor:'#f2b705',fillOpacity:.08,interactive:false}).addTo(map);
+  S.forEach(s=>{
+    const m = L.marker([s.lat,s.lng],{icon:L.divIcon({className:'',html:pinHtml(s),iconSize:[30,30],iconAnchor:[15,15]}),title:s.nome}).addTo(map);
+    m.bindTooltip(s.nome,{direction:'top',offset:[0,-14]});
+    m.on('click',()=>{location.hash=s.id});
+    markers[s.id]=m;
+  });
+  map.fitBounds(L.latLngBounds(S.map(s=>[s.lat,s.lng])).pad(.12));
+} else {
+  document.getElementById('mappa').innerHTML='<p style="padding:20px">La mappa non si è caricata. L\'elenco qui sotto funziona lo stesso.</p>';
+}
+
+function disegna(){
+  document.getElementById('filtri').innerHTML = zone.map(z=>`<button class="chip" aria-pressed="${z===zona}" data-z="${esc(z)}">${esc(z)}</button>`).join('');
+  const vis = S.filter(s=>zona==="Tutte"||s.zona===zona);
+  document.getElementById('elenco').innerHTML = vis.map(s=>`<li><button class="voce" data-id="${s.id}">${pinHtml(s)}<span><b>${esc(s.nome)}</b><small>${esc(s.quota)} · ${esc(s.km)} · ${DIFF[s.diff]}</small></span></button></li>`).join('');
+  if (map) {
+    S.forEach(s=>{const on=vis.includes(s);markers[s.id].setOpacity(on?1:.25)});
+    if (vis.length) map.fitBounds(L.latLngBounds(vis.map(s=>[s.lat,s.lng])).pad(.25),{maxZoom:10});
+  }
+}
+
+function scheda(id){
+  const el = document.getElementById('scheda');
+  const i = S.findIndex(s=>s.id===id);
+  if (i<0){el.classList.remove('aperta');el.innerHTML='';document.body.style.overflow='';return}
+  const s = S[i], prev = S[(i-1+S.length)%S.length], next = S[(i+1)%S.length];
+  const gmaps = `https://www.google.com/maps/search/?api=1&query=${s.lat},${s.lng}`;
+  el.innerHTML = `
+  <div class="testa"><div class="riga"><a class="btn" href="#">← Tutte le strade</a><span class="num" style="font-size:22px">N. ${s.n} di ${S.length}</span></div>
+    <h2>${esc(s.nome)}</h2><p>${esc(s.strada)} · ${esc(s.zona)}</p></div>
+  <div class="pagina">
+    <h3 style="margin-top:0">Carta d'identità</h3>
+    <dl class="id">
+      <div class="largo"><dt>Percorso consigliato</dt><dd>${esc(s.tratto)}</dd></div>
+      <div><dt>Lunghezza</dt><dd>${esc(s.km)}</dd></div>
+      <div><dt>Quota massima</dt><dd>${esc(s.quota)}</dd></div>
+      <div><dt>Tornanti</dt><dd>${esc(s.tornanti)}</dd></div>
+      <div><dt>Difficoltà</dt><dd>${DIFF[s.diff]}${bar(s.diff)}</dd></div>
+    </dl>
+    <h3>Carattere</h3><p>${esc(s.carattere)}</p>
+    <h3>Quando andare</h3><p>${esc(s.stagione)}</p>
+    <h3>Sosta consigliata</h3><p>${esc(s.sosta)}</p>
+    <h3>Un po' di storia</h3><p>${esc(s.storia)}</p>
+    <div class="timbro"><span><b>Spazio per il timbro</b><small>Presto potrai timbrare le strade che hai fatto</small></span></div>
+    <div class="azioni">
+      <a class="btn" href="${gmaps}" target="_blank" rel="noopener">Apri in Google Maps</a>
+      <a class="btn alt" href="#${prev.id}">← ${esc(prev.nome)}</a>
+      <a class="btn alt" href="#${next.id}">${esc(next.nome)} →</a>
+    </div>
+  </div>`;
+  el.classList.add('aperta');el.scrollTop=0;document.body.style.overflow='hidden';
+  document.title = s.nome+' · Guida delle strade della Toscana';
+}
+
+document.getElementById('filtri').addEventListener('click',e=>{const b=e.target.closest('.chip');if(b){zona=b.dataset.z;disegna()}});
+document.getElementById('elenco').addEventListener('click',e=>{const b=e.target.closest('.voce');if(b)location.hash=b.dataset.id});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&location.hash)location.hash=''});
+const route=()=>{const h=location.hash.slice(1);scheda(h);if(!h)document.title='Guida delle strade della Toscana'};
+window.addEventListener('hashchange',route);
+disegna();route();
+}
+</script>
+</body>
+</html>
