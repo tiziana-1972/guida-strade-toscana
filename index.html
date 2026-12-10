@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Guida delle strade della Toscana</title>
-<meta name="claude:search" content="Guida per motociclisti alle strade e ai passi più belli della Toscana. Una mappa con i passi numerati e, per ognuno, una scheda con lunghezza, quota, tornanti, difficoltà, stagione migliore, una sosta consigliata e un pezzo di storia. Stile guida di viaggio, con lo spazio per un timbro.">
+<meta name="claude:search" content="Guida per motociclisti alle strade e ai passi più belli della Toscana. Una mappa con i passi numerati e, per ognuno, il percorso disegnato, una traccia GPX da scaricare e una scheda con lunghezza, quota, tornanti, difficoltà, stagione migliore, una sosta consigliata e un pezzo di storia. Stile guida di viaggio, con lo spazio per un timbro.">
 <link rel="stylesheet" href="leaflet/leaflet.css">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap">
@@ -65,6 +65,7 @@ footer a{color:inherit}
 .azioni{display:flex;flex-wrap:wrap;gap:10px;margin-top:24px}
 .azioni .btn{background:var(--siena);color:#fff}
 .azioni .btn.alt{background:var(--card);color:var(--ink);border:1px solid var(--line)}
+.mini{height:260px;border-radius:12px;border:1px solid var(--line);margin-top:14px;background:light-dark(#efe6dc,#241b16)}
 .diffbar{display:inline-flex;gap:3px;vertical-align:middle;margin-left:6px}.diffbar i{width:16px;height:8px;border-radius:2px;background:var(--line)}.diffbar i.on{background:var(--siena)}
 @media(max-width:600px){.id{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
 </style>
@@ -82,12 +83,14 @@ footer a{color:inherit}
 </main>
 <footer>
   <p>Dati indicativi raccolti da fonti pubbliche: controlla sempre meteo e chiusure prima di partire.
+  Percorsi calcolati su OpenStreetMap con OSRM: le tracce GPX sono un aiuto, non sostituiscono il navigatore.
   Mappa © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>.</p>
 </footer>
 <section id="scheda" aria-live="polite"></section>
 
 <script src="toscana.js"></script>
 <script src="strade.js"></script>
+<script src="percorsi.js"></script>
 <script src="leaflet/leaflet.js"></script>
 <script>
 {
@@ -101,12 +104,20 @@ const pinHtml = s => `<span class="pin d${s.diff}">${s.n}</span>`;
 const bar = d => `<span class="diffbar">${[1,2,3].map(k=>`<i class="${k<=d?'on':''}"></i>`).join('')}</span>`;
 
 // mappa
-let map = null, markers = {};
+let map = null, markers = {}, linee = {}, mini = null;
+const P = window.PERCORSI || {};
+const COL = ['','#e0a400','#e07a10','#c8321f'];
 if (window.L) {
   map = L.map('mappa',{scrollWheelZoom:false,zoomSnap:.25}).setView([43.45,11.1],7.5);
   map.attributionControl.setPrefix('<a href="https://leafletjs.com">Leaflet</a>');
   L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:18,attribution:'© OpenStreetMap'}).addTo(map);
   if (window.TOSCANA) L.polygon(window.TOSCANA,{color:'#a8441f',weight:2,fillColor:'#f2b705',fillOpacity:.08,interactive:false}).addTo(map);
+  S.forEach(s=>{
+    if (P[s.id]) {
+      L.polyline(P[s.id],{color:'#fff',weight:7,opacity:.8,interactive:false}).addTo(map);
+      linee[s.id] = L.polyline(P[s.id],{color:COL[s.diff],weight:4}).addTo(map).on('click',()=>{location.hash=s.id});
+    }
+  });
   S.forEach(s=>{
     const m = L.marker([s.lat,s.lng],{icon:L.divIcon({className:'',html:pinHtml(s),iconSize:[30,30],iconAnchor:[15,15]}),title:s.nome}).addTo(map);
     m.bindTooltip(s.nome,{direction:'top',offset:[0,-14]});
@@ -123,14 +134,15 @@ function disegna(){
   const vis = S.filter(s=>zona==="Tutte"||s.zona===zona);
   document.getElementById('elenco').innerHTML = vis.map(s=>`<li><button class="voce" data-id="${s.id}">${pinHtml(s)}<span><b>${esc(s.nome)}</b><small>${esc(s.quota)} · ${esc(s.km)} · ${DIFF[s.diff]}</small></span></button></li>`).join('');
   if (map) {
-    S.forEach(s=>{const on=vis.includes(s);markers[s.id].setOpacity(on?1:.25)});
-    if (vis.length) map.fitBounds(L.latLngBounds(vis.map(s=>[s.lat,s.lng])).pad(.25),{maxZoom:10});
+    S.forEach(s=>{const on=vis.includes(s);markers[s.id].setOpacity(on?1:.25);if(linee[s.id])linee[s.id].setStyle({opacity:on?1:.2})});
+    if (vis.length) map.fitBounds(L.latLngBounds(vis.flatMap(s=>P[s.id]||[[s.lat,s.lng]])).pad(.1),{maxZoom:10});
   }
 }
 
 function scheda(id){
   const el = document.getElementById('scheda');
   const i = S.findIndex(s=>s.id===id);
+  if (mini){mini.remove();mini=null}
   if (i<0){el.classList.remove('aperta');el.innerHTML='';document.body.style.overflow='';return}
   const s = S[i], prev = S[(i-1+S.length)%S.length], next = S[(i+1)%S.length];
   const gmaps = `https://www.google.com/maps/search/?api=1&query=${s.lat},${s.lng}`;
@@ -146,18 +158,28 @@ function scheda(id){
       <div><dt>Tornanti</dt><dd>${esc(s.tornanti)}</dd></div>
       <div><dt>Difficoltà</dt><dd>${DIFF[s.diff]}${bar(s.diff)}</dd></div>
     </dl>
+    ${P[s.id]?'<div class="mini" id="mini" role="img" aria-label="Percorso sulla mappa"></div>':''}
     <h3>Carattere</h3><p>${esc(s.carattere)}</p>
     <h3>Quando andare</h3><p>${esc(s.stagione)}</p>
     <h3>Sosta consigliata</h3><p>${esc(s.sosta)}</p>
     <h3>Un po' di storia</h3><p>${esc(s.storia)}</p>
     <div class="timbro"><span><b>Spazio per il timbro</b><small>Presto potrai timbrare le strade che hai fatto</small></span></div>
     <div class="azioni">
+      ${P[s.id]?`<a class="btn" href="gpx/${s.id}.gpx" download="${s.id}.gpx">Scarica traccia GPX</a>`:''}
       <a class="btn" href="${gmaps}" target="_blank" rel="noopener">Apri in Google Maps</a>
       <a class="btn alt" href="#${prev.id}">← ${esc(prev.nome)}</a>
       <a class="btn alt" href="#${next.id}">${esc(next.nome)} →</a>
     </div>
   </div>`;
   el.classList.add('aperta');el.scrollTop=0;document.body.style.overflow='hidden';
+  if (window.L && P[s.id]) {
+    mini = L.map('mini',{scrollWheelZoom:false,attributionControl:true});
+    mini.attributionControl.setPrefix(false);
+    L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:18,attribution:'© OpenStreetMap'}).addTo(mini);
+    const ln = L.polyline(P[s.id],{color:COL[s.diff],weight:5}).addTo(mini);
+    L.marker([s.lat,s.lng],{icon:L.divIcon({className:'',html:pinHtml(s),iconSize:[30,30],iconAnchor:[15,15]})}).addTo(mini);
+    mini.fitBounds(ln.getBounds().pad(.1));
+  }
   document.title = s.nome+' · Guida delle strade della Toscana';
 }
 
