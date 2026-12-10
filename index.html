@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Guida delle strade della Toscana</title>
-<meta name="claude:search" content="Guida per motociclisti alle strade e ai passi più belli della Toscana. Una mappa con i passi numerati e, per ognuno, il percorso disegnato, una traccia GPX da scaricare e una scheda con lunghezza, quota, tornanti, difficoltà, stagione migliore, una sosta consigliata e un pezzo di storia. Stile guida di viaggio, con lo spazio per un timbro.">
+<meta name="claude:search" content="Guida per motociclisti alle strade e ai passi più belli della Toscana. Una mappa con i passi numerati e, per ognuno, divisi in passi, strade iconiche e strade bianche, il percorso disegnato, una traccia GPX da scaricare e una scheda con lunghezza, quota, tornanti, difficoltà, stagione migliore, una sosta consigliata e un pezzo di storia. Stile guida di viaggio, con lo spazio per un timbro.">
 <link rel="stylesheet" href="leaflet/leaflet.css">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap">
@@ -30,6 +30,8 @@ header p{margin:6px 0 0;font-size:17px;opacity:.92}
 .pin{width:30px;height:30px;border-radius:50%;background:var(--giallo);color:#22160f;border:2px solid #22160f;
  display:grid;place-items:center;font:700 15px "Barlow Condensed",sans-serif;box-shadow:0 2px 6px #0005}
 .pin.d2{background:#f08a24}.pin.d3{background:#c8321f;color:#fff}
+.pin.iconica{border-radius:7px}.pin.avventura{border-radius:7px;transform:rotate(45deg)}.pin.avventura>b{transform:rotate(-45deg)}
+.chip.tipo{font-size:20px;border-color:var(--siena)}.chip.tipo[aria-pressed=true]{background:var(--siena);border-color:var(--siena)}
 .band{padding:20px max(5vw,16px);max-width:1240px;margin:0 auto}
 .filtri{display:flex;flex-wrap:wrap;gap:8px}
 .chip{min-height:44px;padding:0 16px;border-radius:22px;border:2px solid var(--line);background:var(--bg);color:var(--ink);font-size:18px;cursor:pointer}
@@ -73,12 +75,13 @@ footer a{color:inherit}
 <body>
 <header>
   <h1>Guida delle strade della Toscana</h1>
-  <p>Passi e strade da fare in moto, con la loro carta d'identità.</p>
+  <p>Passi, strade iconiche e strade bianche da fare in moto, con la loro carta d'identità.</p>
 </header>
 <div id="mappa" role="region" aria-label="Mappa delle strade"></div>
 <main class="band">
+  <div class="filtri" id="tipi" style="margin-bottom:12px"></div>
   <div class="filtri" id="filtri"></div>
-  <div class="legenda"><span><i></i>Facile</span><span><i style="background:#f08a24"></i>Media</span><span><i style="background:#c8321f"></i>Impegnativa</span><span><i style="border-radius:0;height:0;border:0;border-top:3px dashed #6b4a3a;width:22px"></i>Resto della strada</span></div>
+  <div class="legenda"><span><i></i>Facile</span><span><i style="background:#f08a24"></i>Media</span><span><i style="background:#c8321f"></i>Impegnativa</span><span><i style="border-radius:0;height:0;border:0;border-top:3px dashed #6b4a3a;width:22px"></i>Resto della strada</span><span>● passo · ■ strada iconica · ◆ strada bianca</span></div>
   <ul class="elenco" id="elenco"></ul>
 </main>
 <footer>
@@ -96,12 +99,17 @@ footer a{color:inherit}
 <script>
 {
 const S = window.STRADE || [];
+const ORD={passo:0,iconica:1,avventura:2};
+S.sort((a,b)=>(ORD[a.tipo||'passo']-ORD[b.tipo||'passo'])||(b.lat-a.lat));
 S.forEach((s,i)=>s.n=i+1);
 const DIFF = ["","Facile","Media","Impegnativa"];
 const esc = t => String(t).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const zone = ["Tutte", ...new Set(S.map(s=>s.zona))];
 let zona = "Tutte";
-const pinHtml = s => `<span class="pin d${s.diff}">${s.n}</span>`;
+const tipoDi = s => s.tipo || 'passo';
+const pinHtml = s => `<span class="pin d${s.diff} ${tipoDi(s)}"><b>${s.n}</b></span>`;
+const TIPI = [['tutto','Tutto'],['passo','Passi'],['iconica','Strade iconiche'],['avventura','Strade bianche']];
+let tipo = 'tutto';
 const bar = d => `<span class="diffbar">${[1,2,3].map(k=>`<i class="${k<=d?'on':''}"></i>`).join('')}</span>`;
 
 // mappa
@@ -136,8 +144,11 @@ if (window.L) {
 }
 
 function disegna(){
-  document.getElementById('filtri').innerHTML = zone.map(z=>`<button class="chip" aria-pressed="${z===zona}" data-z="${esc(z)}">${esc(z)}</button>`).join('');
-  const vis = S.filter(s=>zona==="Tutte"||s.zona===zona);
+  document.getElementById('tipi').innerHTML = TIPI.map(([k,t])=>`<button class="chip tipo" aria-pressed="${k===tipo}" data-t="${k}">${t} (${k==='tutto'?S.length:S.filter(s=>tipoDi(s)===k).length})</button>`).join('');
+  const zoneOk = new Set(S.filter(s=>tipo==='tutto'||tipoDi(s)===tipo).map(s=>s.zona));
+  if (zona!=='Tutte' && !zoneOk.has(zona)) zona='Tutte';
+  document.getElementById('filtri').innerHTML = zone.filter(z=>z==='Tutte'||zoneOk.has(z)).map(z=>`<button class="chip" aria-pressed="${z===zona}" data-z="${esc(z)}">${esc(z)}</button>`).join('');
+  const vis = S.filter(s=>(tipo==='tutto'||tipoDi(s)===tipo)&&(zona==="Tutte"||s.zona===zona));
   document.getElementById('elenco').innerHTML = vis.map(s=>`<li><button class="voce" data-id="${s.id}">${pinHtml(s)}<span><b>${esc(s.nome)}</b><small>${esc(s.quota)} · ${esc(s.km)} · ${DIFF[s.diff]}</small></span></button></li>`).join('');
   if (map) {
     S.forEach(s=>{const on=vis.includes(s);markers[s.id].setOpacity(on?1:.25);if(linee[s.id])linee[s.id].setStyle({opacity:on?1:.2})});
@@ -153,7 +164,7 @@ function scheda(id){
   const s = S[i], prev = S[(i-1+S.length)%S.length], next = S[(i+1)%S.length];
   const gmaps = `https://www.google.com/maps/search/?api=1&query=${s.lat},${s.lng}`;
   el.innerHTML = `
-  <div class="testa"><div class="riga"><a class="btn" href="#">← Tutte le strade</a><span class="num" style="font-size:22px">N. ${s.n} di ${S.length}</span></div>
+  <div class="testa"><div class="riga"><a class="btn" href="#">← Tutte le strade</a><span class="num" style="font-size:22px">${({passo:'Passo',iconica:'Strada iconica',avventura:'Strada bianca'})[tipoDi(s)]} · N. ${s.n}</span></div>
     <h2>${esc(s.nome)}</h2><p>${esc(s.strada)} · ${esc(s.zona)}</p></div>
   <div class="pagina">
     <h3 style="margin-top:0">Carta d'identità</h3>
@@ -174,6 +185,7 @@ function scheda(id){
     <div class="azioni">
       ${P[s.id]?`<a class="btn" href="gpx/${s.id}.gpx" download="${s.id}.gpx">GPX del passo</a>`:''}
       ${I[s.id]?`<a class="btn" href="gpx/${s.id}-intera.gpx" download="${s.id}-intera.gpx">GPX strada intera</a>`:''}
+      ${s.link?`<a class="btn" href="${esc(s.link)}" target="_blank" rel="noopener">${esc(s.linkTesto||'Traccia ufficiale')}</a>`:''}
       <a class="btn" href="${gmaps}" target="_blank" rel="noopener">Apri in Google Maps</a>
       <a class="btn alt" href="#${prev.id}">← ${esc(prev.nome)}</a>
       <a class="btn alt" href="#${next.id}">${esc(next.nome)} →</a>
@@ -192,6 +204,7 @@ function scheda(id){
   document.title = s.nome+' · Guida delle strade della Toscana';
 }
 
+document.getElementById('tipi').addEventListener('click',e=>{const b=e.target.closest('.chip');if(b){tipo=b.dataset.t;disegna()}});
 document.getElementById('filtri').addEventListener('click',e=>{const b=e.target.closest('.chip');if(b){zona=b.dataset.z;disegna()}});
 document.getElementById('elenco').addEventListener('click',e=>{const b=e.target.closest('.voce');if(b)location.hash=b.dataset.id});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&location.hash)location.hash=''});
