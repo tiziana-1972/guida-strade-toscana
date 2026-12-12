@@ -182,7 +182,7 @@ window.STRADE = [
  intera:"SS64 intera: Pistoia – Porretta Terme – Bologna, circa 116 km",
  carattere:"La storica strada tra Pistoia e Bologna: tornanti in salita, poi la lunga valle del Reno.",
  stagione:"Da marzo a novembre.",
- sosta:"Porretta Terme, con le sue terme.",
+ sosta:"Porretta Terme, con le sue terme. Più avanti, verso Bologna, a Riola, la Rocchetta Mattei: un castello fiabesco dell'Ottocento che vale davvero la visita. Prenota in anticipo: il giorno stesso non è sicuro trovare biglietti.",
  storia:"Accanto corre la Ferrovia Porrettana, aperta nel 1864: fu la prima linea ferroviaria ad attraversare l'Appennino."},
 {id:"cassia",tipo:"iconica",nome:"Via Cassia",strada:"SR2 Cassia",zona:"Val d'Orcia e Amiata",lat:43.0590,lng:11.6051,
  tratto:"Siena – Buonconvento – San Quirico d'Orcia – Bagno Vignoni – Radicofani",km:"circa 73 km",quota:"circa 800 m (Radicofani)",tornanti:"Pochi, curvoni ampi",diff:1,
