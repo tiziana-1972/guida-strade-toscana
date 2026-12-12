@@ -246,10 +246,10 @@ window.STRADE = [
  storia:"I borghi dell'Amiata furono dominati per secoli dagli Aldobrandeschi e poi dagli Sforza."},
 // ===== Strade bianche e avventura =====
 {id:"eroica",tipo:"avventura",nome:"Le strade dell'Eroica",strada:"Strade bianche del Chianti e delle Crete",zona:"Chianti e Crete Senesi",lat:43.4670,lng:11.4350,
- tratto:"Gaiole in Chianti – Crete Senesi – Montalcino – Gaiole (percorso permanente)",km:"circa 208 km",quota:"circa 600 m",tornanti:"Pochi, ma fondo sterrato",diff:3,
- carattere:"Strade bianche di ghiaia tra vigne e crete. Adatta a moto da enduro o crossover con gomme adatte. Sono strade pubbliche: vai piano, c'è polvere e ci sono molti ciclisti.",
+ tratto:"Partenza e arrivo a Gaiole in Chianti. Versione asfaltata sulla mappa: Gaiole – Pianella – Siena – Murlo – Montalcino – Torrenieri – Buonconvento – Asciano – Castelnuovo Berardenga – Radda – Gaiole",km:"circa 209 km il percorso sterrato ufficiale, circa 183 km la versione asfaltata",quota:"circa 600 m",tornanti:"Pochi, ma fondo sterrato",diff:3,
+ carattere:"Due modi di farla. Sulla mappa e nel GPX trovi una versione su asfalto che tocca gli stessi paesi, per tutte le moto (è indicativa, calcolata da noi). Il percorso sterrato vero lo trovi nella traccia ufficiale (link qui sotto): strade bianche di ghiaia tra vigne e crete. Adatta a moto da enduro o crossover con gomme adatte. Sono strade pubbliche: vai piano, c'è polvere e ci sono molti ciclisti.",
  stagione:"Primavera e autunno, con il fondo asciutto. Evita i giorni della corsa (inizio ottobre).",
- sosta:"Gaiole in Chianti, dove parte e arriva la corsa.",
+ sosta:"Gaiole in Chianti, dove parte e arriva la corsa: il paese è la casa dell'Eroica.",
  storia:"L'Eroica è nata nel 1997 come corsa per biciclette d'epoca, per salvare le strade bianche della Toscana dall'asfalto.",
- link:"https://www.visittuscany.com/it/itinerari-bike/eroica-in-bicicletta/",linkTesto:"Traccia ufficiale (Visit Tuscany)"}
+ link:"https://www.visittuscany.com/it/itinerari-bike/eroica-in-bicicletta/",linkTesto:"Percorso sterrato ufficiale (Visit Tuscany)"}
 ];
