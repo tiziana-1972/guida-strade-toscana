@@ -340,6 +340,12 @@ window.STRADE = [
  stagione:"Da aprile a novembre. In ottobre per le castagne.",
  sosta:"Santa Fiora e la Peschiera, la vasca dove nasce il fiume Fiora.",
  storia:"I borghi dell'Amiata furono dominati per secoli dagli Aldobrandeschi e poi dagli Sforza."},
+{id:"grottavento",tipo:"iconica",nome:"Strada della Grotta del Vento",strada:"Via la Cavana – Strada per Fornovolasco",zona:"Montagna pistoiese e Garfagnana",lat:44.0337,lng:10.3582,
+ tratto:"Vergemoli – gola della Cavana – Fornovolasco (Grotta del Vento)",km:"circa 6 km",quota:"circa 670 m",tornanti:"Circa 8",diff:2,
+ carattere:"Breve strada in una valle stretta della Garfagnana, tra pareti di roccia, che porta alla Grotta del Vento.",
+ stagione:"Da aprile a ottobre.",
+ sosta:"La Grotta del Vento a Fornovolasco: la visita guidata dura circa un'ora e vale la pena.",
+ storia:"La Grotta del Vento prende il nome dalla corrente d'aria che esce dall'ingresso, calda d'inverno e fresca d'estate."},
 // ===== Strade bianche e avventura =====
 {id:"eroica",tipo:"avventura",nome:"Le strade dell'Eroica",strada:"Strade bianche del Chianti e delle Crete",zona:"Chianti e Crete Senesi",lat:43.4670,lng:11.4350,
  tratto:"Partenza e arrivo a Gaiole in Chianti. Versione asfaltata sulla mappa: Gaiole – Pianella – Siena – Murlo – Montalcino – Torrenieri – Buonconvento – Asciano – Castelnuovo Berardenga – Radda – Gaiole",km:"circa 209 km il percorso sterrato ufficiale, circa 183 km la versione asfaltata",quota:"circa 600 m",tornanti:"Pochi, ma fondo sterrato",diff:3,
