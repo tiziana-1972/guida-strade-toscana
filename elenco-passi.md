@@ -33,7 +33,7 @@ Legenda: ✅ già nella guida · ⚠️ da controllare (vedi nota) · nessun seg
 - Passo della Collina ✅ (scheda "La Porrettana")
 - Passo dell'Acquerino
 - Valico di Montepiano ✅
-- Passo della Crocetta ⚠️ ci sono più passi con questo nome, da precisare
+- Passo della Crocetta ✅ (Valico La Crocetta, Barberino – Montepiano)
 - Passo del Carnevale ✅
 - Passo del Muraglione ✅
 - Passo dei Tre Faggi ✅

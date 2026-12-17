@@ -260,6 +260,12 @@ window.STRADE = [
  stagione:"Da aprile a ottobre.",
  sosta:"L'area picnic attrezzata vicino alla sella.",
  storia:"La sella è sul crinale dell'Appennino tra il Mugello e la Romagna toscana."},
+{id:"crocetta",nome:"Valico La Crocetta",strada:"Strada Barberino – Montepiano",zona:"Mugello e Appennino",lat:44.0783,lng:11.1800,
+ tratto:"Barberino di Mugello – Santa Margherita – Valico La Crocetta – Montepiano",km:"circa 15 km",quota:"817 m",tornanti:"Diversi",diff:2,
+ carattere:"Strada molto bella e panoramica, immersa nel bosco e con pochissimo traffico. Carreggiata a volte stretta, ma asfalto buono.",
+ stagione:"Da aprile a ottobre.",
+ sosta:"La Badia di Montepiano, all'arrivo.",
+ storia:"Collega il Mugello con la Val di Bisenzio: da Montepiano si può continuare verso Vernio o verso Castiglione dei Pepoli."},
 // ===== Strade iconiche =====
 {id:"porrettana",tipo:"iconica",nome:"La Porrettana",strada:"SS64 Porrettana",zona:"Montagna pistoiese e Garfagnana",lat:44.0242,lng:10.9318,
  tratto:"Pistoia – Passo della Collina – Porretta Terme",km:"circa 39 km",quota:"932 m (Passo della Collina)",tornanti:"Molti nella salita da Pistoia",diff:2,
