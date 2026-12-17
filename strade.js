@@ -224,6 +224,12 @@ window.STRADE = [
  stagione:"Da aprile a ottobre.",
  sosta:"Il lago di Londa alla partenza, oppure Stia con la sua piazza.",
  storia:"Il valico separa la provincia di Firenze da quella di Arezzo, ai piedi del Monte Falterona. Al passo c'è una croce di legno, forse da qui il nome."},
+{id:"spino",nome:"Valico dello Spino",strada:"SP208 della Verna",zona:"Valtiberina",lat:43.7013,lng:11.9619,
+ tratto:"Bibbiena – Dama – Valico dello Spino (Chiusi della Verna) – Compito – Pieve Santo Stefano",km:"circa 37 km",quota:"1005 m",tornanti:"Circa 4, più tante curve ampie",diff:2,
+ carattere:"Una strada da motociclisti, famosa per le cronoscalate di moto e i rally. I primi km da Bibbiena sono stretti e con asfalto rovinato; dopo il torrente Corsalone la strada si allarga. La discesa verso Pieve Santo Stefano ha asfalto ottimo e una serie di curve e tornanti ampi con grande visuale.",
+ stagione:"Da aprile a ottobre.",
+ sosta:"Il santuario della Verna, a pochi minuti dal valico.",
+ storia:"Alla Verna, secondo la tradizione, San Francesco ricevette le stimmate nel 1224. Il santuario è ancora oggi meta di pellegrini."},
 // ===== Strade iconiche =====
 {id:"porrettana",tipo:"iconica",nome:"La Porrettana",strada:"SS64 Porrettana",zona:"Montagna pistoiese e Garfagnana",lat:44.0242,lng:10.9318,
  tratto:"Pistoia – Passo della Collina – Porretta Terme",km:"circa 39 km",quota:"932 m (Passo della Collina)",tornanti:"Molti nella salita da Pistoia",diff:2,

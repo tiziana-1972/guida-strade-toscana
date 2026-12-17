@@ -50,7 +50,7 @@ Legenda: ✅ già nella guida · ⚠️ da controllare (vedi nota) · nessun seg
 - Passo dei Mandrioli ✅
 - Valico di Montecoronaro ✅
 - Passo della Croce ai Mori ✅
-- Valico dello Spino
+- Valico dello Spino ✅
 - Passo di Viamaggio ✅
 - Passo di Frassineto ⚠️ da verificare
 - Passo di Bocca Trabaria ⚠️ è tra Umbria e Marche, non in Toscana
