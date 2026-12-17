@@ -40,7 +40,7 @@ Legenda: ✅ già nella guida · ⚠️ da controllare (vedi nota) · nessun seg
 - Passo di Peschiera ⚠️ da verificare
 - Passo delle Centoforche ✅
 - Passo del San Baronto ✅
-- Valico di Croce a Mori ⚠️ probabile doppione di "Passo della Croce ai Mori"
+- Valico di Croce a Mori ✅ (stesso passo di Croce ai Mori)
 - Passo della Calla ✅
 - Passo dei Fangacci ⚠️ strada forestale sterrata
 - Passo della Consuma ✅
@@ -49,7 +49,7 @@ Legenda: ✅ già nella guida · ⚠️ da controllare (vedi nota) · nessun seg
 - Passo del Cocollo ⚠️ da verificare
 - Passo dei Mandrioli ✅
 - Valico di Montecoronaro ✅
-- Passo della Croce ai Mori ⚠️ probabile doppione di "Valico di Croce a Mori"
+- Passo della Croce ai Mori ✅
 - Valico dello Spino
 - Passo di Viamaggio ✅
 - Passo di Frassineto ⚠️ da verificare

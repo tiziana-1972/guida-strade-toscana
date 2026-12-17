@@ -218,6 +218,12 @@ window.STRADE = [
  stagione:"Da marzo a novembre.",
  sosta:"Castrocaro Terme, con la fortezza e le terme.",
  storia:"Questi paesi oggi sono in Emilia-Romagna, ma fino al 1923 facevano parte della Toscana: era la 'Romagna toscana'. (Posizione dei passi sulla mappa indicativa.)"},
+{id:"crocemori",nome:"Valico di Croce ai Mori",strada:"SP556 Londa – Stia",zona:"Casentino e Valdarno",lat:43.8505,lng:11.6360,
+ tratto:"Londa – Valico di Croce ai Mori – Stia",km:"circa 28 km",quota:"955 m",tornanti:"Circa 5",diff:2,
+ carattere:"Dal lato di Londa la salita è più ripida, dal lato di Stia più dolce. In cima la vista si apre sulle Foreste Casentinesi.",
+ stagione:"Da aprile a ottobre.",
+ sosta:"Il lago di Londa alla partenza, oppure Stia con la sua piazza.",
+ storia:"Il valico separa la provincia di Firenze da quella di Arezzo, ai piedi del Monte Falterona. Al passo c'è una croce di legno, forse da qui il nome."},
 // ===== Strade iconiche =====
 {id:"porrettana",tipo:"iconica",nome:"La Porrettana",strada:"SS64 Porrettana",zona:"Montagna pistoiese e Garfagnana",lat:44.0242,lng:10.9318,
  tratto:"Pistoia – Passo della Collina – Porretta Terme",km:"circa 39 km",quota:"932 m (Passo della Collina)",tornanti:"Molti nella salita da Pistoia",diff:2,
