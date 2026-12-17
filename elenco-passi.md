@@ -3,8 +3,8 @@
 Elenco da nord a sud, base per le prossime versioni della guida.
 Legenda: ✅ già nella guida · ⚠️ da controllare (vedi nota) · nessun segno = da aggiungere
 
-- Passo dei Due Santi ⚠️ non tracciato: non ho trovato la posizione sicura della strada
-- Foce del Rastrello
+- Passo dei Due Santi ✅ (asfaltato solo lato Zeri)
+- Foce del Rastrello ✅ (Passo del Rastrello)
 - Passo del Brattello ✅
 - Passo della Cisa ✅
 - Passo di Cirone ✅
@@ -36,7 +36,7 @@ Legenda: ✅ già nella guida · ⚠️ da controllare (vedi nota) · nessun seg
 - Passo della Crocetta ⚠️ ci sono più passi con questo nome, da precisare
 - Passo del Carnevale ⚠️ da verificare
 - Passo del Muraglione ✅
-- Passo dei Tre Faggi
+- Passo dei Tre Faggi ✅
 - Passo di Peschiera ⚠️ da verificare
 - Passo delle Centoforche ⚠️ da verificare
 - Passo del San Baronto ✅
