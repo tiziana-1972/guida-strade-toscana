@@ -58,7 +58,7 @@ Legenda: ✅ già nella guida · ⚠️ da controllare (vedi nota) · nessun seg
 - Passo del Pecorile ⚠️ da verificare
 - Passo della Cava ⚠️ da verificare
 - Passo delle Forche ✅
-- Valico della Foce ⚠️ da verificare
+- Valico della Foce ✅ (Passo della Foce, Apuane)
 - Passo del Lume Spento ✅
 - Valico del Monte Amiata ✅ (scheda "Monte Amiata")
 - Passo del Cerro ⚠️ da verificare

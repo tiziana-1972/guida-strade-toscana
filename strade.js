@@ -266,6 +266,12 @@ window.STRADE = [
  stagione:"Da aprile a ottobre.",
  sosta:"La Badia di Montepiano, all'arrivo.",
  storia:"Collega il Mugello con la Val di Bisenzio: da Montepiano si può continuare verso Vernio o verso Castiglione dei Pepoli."},
+{id:"foce",nome:"Passo della Foce",strada:"SP69 Castelnuovo – Colle – Careggine",zona:"Lunigiana e Apuane",lat:44.1034,lng:10.3370,
+ tratto:"Castelnuovo di Garfagnana – Cerretoli – Passo della Foce – Careggine",km:"circa 16 km",quota:"1085 m",tornanti:"Circa 6",diff:1,
+ carattere:"Strada non troppo larga ma in buono stato, dentro il Parco delle Alpi Apuane, sulla via per la Maestà della Formica e il Passo Scala. In autunno attenzione ai ricci di castagna sull'asfalto.",
+ stagione:"Da aprile a novembre.",
+ sosta:"Careggine, uno dei borghi più alti della Garfagnana, con vista sulle Apuane.",
+ storia:"Da Careggine si scende al lago di Vagli, dove ogni tanto, quando svuotano il bacino, riaffiora il paese sommerso di Fabbriche di Careggine."},
 // ===== Strade iconiche =====
 {id:"porrettana",tipo:"iconica",nome:"La Porrettana",strada:"SS64 Porrettana",zona:"Montagna pistoiese e Garfagnana",lat:44.0242,lng:10.9318,
  tratto:"Pistoia – Passo della Collina – Porretta Terme",km:"circa 39 km",quota:"932 m (Passo della Collina)",tornanti:"Molti nella salita da Pistoia",diff:2,
