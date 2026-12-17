@@ -38,13 +38,13 @@ Legenda: ✅ già nella guida · ⚠️ da controllare (vedi nota) · nessun seg
 - Passo del Muraglione ✅
 - Passo dei Tre Faggi ✅
 - Passo di Peschiera ⚠️ da verificare
-- Passo delle Centoforche ⚠️ da verificare
+- Passo delle Centoforche ✅
 - Passo del San Baronto ✅
 - Valico di Croce a Mori ⚠️ probabile doppione di "Passo della Croce ai Mori"
 - Passo della Calla ✅
 - Passo dei Fangacci ⚠️ strada forestale sterrata
 - Passo della Consuma ✅
-- Passo del Sugame
+- Passo del Sugame ✅
 - Valico del Morellino ⚠️ da verificare
 - Passo del Cocollo ⚠️ da verificare
 - Passo dei Mandrioli ✅
@@ -57,7 +57,7 @@ Legenda: ✅ già nella guida · ⚠️ da controllare (vedi nota) · nessun seg
 - Passo di Bocca Serriola ⚠️ è tra Umbria e Marche, non in Toscana
 - Passo del Pecorile ⚠️ da verificare
 - Passo della Cava ⚠️ da verificare
-- Passo delle Forche ⚠️ da verificare
+- Passo delle Forche ✅
 - Valico della Foce ⚠️ da verificare
 - Passo del Lume Spento (zona Montalcino: vedi anello di Montalcino) — da aggiungere
 - Valico del Monte Amiata ✅ (scheda "Monte Amiata")
