@@ -75,3 +75,4 @@ Legenda: ✅ già nella guida · ⚠️ da controllare (vedi nota) · nessun seg
 
 ## Strade bianche
 I passi sterrati (Fangacci, Sillara, Focolaccia, Croce Arcana lato toscano) sono su strade forestali, sentieri o strade di cava: in Toscana sulle strade forestali il transito dei mezzi a motore è in genere vietato, quindi non li inseriamo. Nella sezione "Strade bianche" mettiamo solo strade pubbliche aperte, come quelle dell'Eroica.
+- Passo dell'Eremo ✅ (scheda unica con la Peschiera)
