@@ -25,7 +25,7 @@ Legenda: ✅ già nella guida · ⚠️ da controllare (vedi nota) · nessun seg
 - Passo del Paretaio ✅
 - Passo della Sambuca ✅
 - Passo della Colla di Casaglia ✅
-- Passo di Prato all'Albero ⚠️ da verificare
+- Passo di Prato all'Albero ✅
 - Passo dell'Abetone ✅
 - Passo della Croce Arcana ⚠️ alcuni tratti potrebbero essere sterrati
 - Passo dell'Oppio ✅

@@ -254,6 +254,12 @@ window.STRADE = [
  stagione:"Da maggio a ottobre.",
  sosta:"San Benedetto in Alpe, da cui parte il sentiero per la cascata dell'Acquacheta. Dall'altra parte, Marradi e i suoi marroni.",
  storia:"La cascata dell'Acquacheta, vicino a San Benedetto, è citata da Dante nell'Inferno. Da San Benedetto si prosegue sulla SS67 fino al Muraglione."},
+{id:"pratoalbero",nome:"Sella di Prato all'Albero",strada:"SP477 di crinale",zona:"Mugello e Appennino",lat:44.0447,lng:11.4737,
+ tratto:"Colla di Casaglia – Sella di Prato all'Albero – Passo della Sambuca",km:"circa 7 km",quota:"1036 m",tornanti:"Pochi",diff:2,
+ carattere:"Breve tratto di crinale che unisce la Colla di Casaglia e il Passo della Sambuca: si può fare un giro unico con tutti e tre i passi.",
+ stagione:"Da aprile a ottobre.",
+ sosta:"L'area picnic attrezzata vicino alla sella.",
+ storia:"La sella è sul crinale dell'Appennino tra il Mugello e la Romagna toscana."},
 // ===== Strade iconiche =====
 {id:"porrettana",tipo:"iconica",nome:"La Porrettana",strada:"SS64 Porrettana",zona:"Montagna pistoiese e Garfagnana",lat:44.0242,lng:10.9318,
  tratto:"Pistoia – Passo della Collina – Porretta Terme",km:"circa 39 km",quota:"932 m (Passo della Collina)",tornanti:"Molti nella salita da Pistoia",diff:2,
