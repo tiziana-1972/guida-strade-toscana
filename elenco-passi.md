@@ -37,7 +37,7 @@ Legenda: ✅ già nella guida · ⚠️ da controllare (vedi nota) · nessun seg
 - Passo del Carnevale ✅
 - Passo del Muraglione ✅
 - Passo dei Tre Faggi ✅
-- Passo di Peschiera ⚠️ da verificare
+- Passo di Peschiera ✅
 - Passo delle Centoforche ✅
 - Passo del San Baronto ✅
 - Valico di Croce a Mori ✅ (stesso passo di Croce ai Mori)

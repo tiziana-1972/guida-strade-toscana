@@ -248,6 +248,12 @@ window.STRADE = [
  stagione:"Tutto l'anno. Meglio evitare le ore di punta e i weekend di sole.",
  sosta:"Il lago di Bilancino, vicino a Barberino di Mugello.",
  storia:"Il tratto è chiamato anche 'Strada Militare di Barberino'. Da qui si può proseguire verso la Futa e il Giogo."},
+{id:"peschiera",nome:"Passo della Peschiera",strada:"SP55 e SP74",zona:"Mugello e Appennino",lat:44.0172,lng:11.6565,
+ tratto:"San Benedetto in Alpe – Passo della Peschiera – Marradi",km:"circa 23 km",quota:"925 m",tornanti:"Circa 17",diff:1,
+ carattere:"Strada stretta di montagna che scavalca verso la valle del Lamone. Asfalto a tratti rovinato e a volte sporco per trattori o foglie: andatura tranquilla.",
+ stagione:"Da maggio a ottobre.",
+ sosta:"San Benedetto in Alpe, da cui parte il sentiero per la cascata dell'Acquacheta.",
+ storia:"La cascata dell'Acquacheta, vicino a San Benedetto, è citata da Dante nell'Inferno."},
 // ===== Strade iconiche =====
 {id:"porrettana",tipo:"iconica",nome:"La Porrettana",strada:"SS64 Porrettana",zona:"Montagna pistoiese e Garfagnana",lat:44.0242,lng:10.9318,
  tratto:"Pistoia – Passo della Collina – Porretta Terme",km:"circa 39 km",quota:"932 m (Passo della Collina)",tornanti:"Molti nella salita da Pistoia",diff:2,
