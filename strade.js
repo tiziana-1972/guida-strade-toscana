@@ -242,6 +242,12 @@ window.STRADE = [
  stagione:"Tutto l'anno. Bellissimo in vendemmia.",
  sosta:"Montalcino e la sua fortezza.",
  storia:"Montalcino è la patria del Brunello, uno dei vini rossi più famosi d'Italia. Si può unire all'anello di Montalcino e Sant'Antimo."},
+{id:"croci",nome:"Valico delle Croci di Calenzano",strada:"SP8 Barberinese",zona:"Mugello e Appennino",lat:43.9237,lng:11.2083,
+ tratto:"Calenzano – Croci di Calenzano – Barberino di Mugello",km:"circa 20 km",quota:"circa 420 m",tornanti:"Diversi, salita breve ma ripida (circa 7-8%)",diff:2,
+ carattere:"Il collegamento più rapido tra la piana fiorentina e il Mugello, pieno di curve e molto frequentato dai motociclisti. Attenzione: è una strada con molti incidenti, i comuni hanno annunciato controlli più frequenti. Andatura prudente.",
+ stagione:"Tutto l'anno. Meglio evitare le ore di punta e i weekend di sole.",
+ sosta:"Il lago di Bilancino, vicino a Barberino di Mugello.",
+ storia:"Il tratto è chiamato anche 'Strada Militare di Barberino'. Da qui si può proseguire verso la Futa e il Giogo."},
 // ===== Strade iconiche =====
 {id:"porrettana",tipo:"iconica",nome:"La Porrettana",strada:"SS64 Porrettana",zona:"Montagna pistoiese e Garfagnana",lat:44.0242,lng:10.9318,
  tratto:"Pistoia – Passo della Collina – Porretta Terme",km:"circa 39 km",quota:"932 m (Passo della Collina)",tornanti:"Molti nella salita da Pistoia",diff:2,

@@ -65,6 +65,7 @@ Legenda: ✅ già nella guida · ⚠️ da controllare (vedi nota) · nessun seg
 - Passo delle Crocette ⚠️ da verificare
 
 ## Possibili aggiunte
+- Valico delle Croci di Calenzano (SP8) ✅
 - Passo dello Scopetone (SS73, tra Arezzo e Monterchi) ✅
 
 ## Strade non-passo già nella guida
