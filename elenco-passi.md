@@ -52,14 +52,14 @@ Legenda: ✅ già nella guida · ⚠️ da controllare (vedi nota) · nessun seg
 - Passo della Croce ai Mori ✅
 - Valico dello Spino ✅
 - Passo di Viamaggio ✅
-- Passo di Frassineto ⚠️ da verificare
+- Passo di Frassineto ✅
 - Passo di Bocca Trabaria ⚠️ è tra Umbria e Marche, non in Toscana
 - Passo di Bocca Serriola ⚠️ è tra Umbria e Marche, non in Toscana
 - Passo del Pecorile ⚠️ da verificare
 - Passo della Cava ⚠️ da verificare
 - Passo delle Forche ✅
 - Valico della Foce ⚠️ da verificare
-- Passo del Lume Spento (zona Montalcino: vedi anello di Montalcino) — da aggiungere
+- Passo del Lume Spento ✅
 - Valico del Monte Amiata ✅ (scheda "Monte Amiata")
 - Passo del Cerro ⚠️ da verificare
 - Passo delle Crocette ⚠️ da verificare
