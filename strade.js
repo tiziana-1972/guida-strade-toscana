@@ -199,7 +199,7 @@ window.STRADE = [
  carattere:"Strada di crinale tra la valle del Santerno e quella del Senio, molto panoramica e con poco traffico.",
  stagione:"Da aprile a ottobre.",
  sosta:"Palazzuolo sul Senio, borgo medievale della Romagna toscana.",
- storia:"Detto anche valico della Faggiola. Il nome ricorda i signori della Faggiola, potente famiglia ghibellina del Medioevo. (Posizione del passo sulla mappa indicativa.)"},
+ storia:"Detto anche valico della Faggiola, dal nome della strada provinciale che lo attraversa, al confine tra Firenzuola e Palazzuolo sul Senio. (Posizione del passo sulla mappa indicativa.)"},
 {id:"carnevale",nome:"Passo Carnevale",strada:"SP306 Marradi – Palazzuolo",zona:"Mugello e Appennino",lat:44.0946,lng:11.5814,
  tratto:"Marradi – Passo Carnevale – Palazzuolo sul Senio",km:"circa 12 km",quota:"circa 700 m",tornanti:"Curve e controcurve continue",diff:2,
  carattere:"Breve ma divertente: dal lato di Marradi strappi fino al 10% con curve a raffica, più regolare dal lato di Palazzuolo. Il fondo può essere sporco.",
