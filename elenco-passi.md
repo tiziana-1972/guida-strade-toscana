@@ -22,7 +22,7 @@ Legenda: ✅ già nella guida · ⚠️ da controllare (vedi nota) · nessun seg
 - Passo di Piastreta ⚠️ non trovato, da verificare il nome
 - Passo del Giogo ✅
 - Passo della Futa ✅
-- Passo del Paretaio ⚠️ da verificare
+- Passo del Paretaio ✅
 - Passo della Sambuca ✅
 - Passo della Colla di Casaglia ✅
 - Passo di Prato all'Albero ⚠️ da verificare
@@ -34,7 +34,7 @@ Legenda: ✅ già nella guida · ⚠️ da controllare (vedi nota) · nessun seg
 - Passo dell'Acquerino
 - Valico di Montepiano ✅
 - Passo della Crocetta ⚠️ ci sono più passi con questo nome, da precisare
-- Passo del Carnevale ⚠️ da verificare
+- Passo del Carnevale ✅
 - Passo del Muraglione ✅
 - Passo dei Tre Faggi ✅
 - Passo di Peschiera ⚠️ da verificare
