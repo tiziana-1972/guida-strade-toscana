@@ -45,7 +45,7 @@ Legenda: ✅ già nella guida · ⚠️ da controllare (vedi nota) · nessun seg
 - Passo dei Fangacci ⚠️ strada forestale sterrata
 - Passo della Consuma ✅
 - Passo del Sugame ✅
-- Valico del Morellino ⚠️ da verificare
+- Valico del Morellino ✅
 - Passo del Cocollo ⚠️ da verificare
 - Passo dei Mandrioli ✅
 - Valico di Montecoronaro ✅

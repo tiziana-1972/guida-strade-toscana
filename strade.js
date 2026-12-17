@@ -272,6 +272,12 @@ window.STRADE = [
  stagione:"Da aprile a novembre.",
  sosta:"Careggine, uno dei borghi più alti della Garfagnana, con vista sulle Apuane.",
  storia:"Da Careggine si scende al lago di Vagli, dove ogni tanto, quando svuotano il bacino, riaffiora il paese sommerso di Fabbriche di Careggine."},
+{id:"morellino",nome:"Valico del Morellino",strada:"SP72 di Badia a Montemuro e SP68 di Lucolena",zona:"Chianti e Crete Senesi",lat:43.5503,lng:11.3984,
+ tratto:"Radda in Chianti – Valico del Morellino – Dudda",km:"circa 21 km",quota:"747 m",tornanti:"Pochi, ma tante belle curve",diff:2,
+ carattere:"Strada spettacolare: nel primo tratto si passa tra vigne e olivi, con le tenute sui poggi, poi si entra nel bosco. Asfalto bello.",
+ stagione:"Primavera e vendemmia.",
+ sosta:"Radda in Chianti, borgo medievale tra le vigne.",
+ storia:"Radda era uno dei capoluoghi della Lega del Chianti, quella del gallo nero. Dudda è già sul versante del Valdarno."},
 // ===== Strade iconiche =====
 {id:"porrettana",tipo:"iconica",nome:"La Porrettana",strada:"SS64 Porrettana",zona:"Montagna pistoiese e Garfagnana",lat:44.0242,lng:10.9318,
  tratto:"Pistoia – Passo della Collina – Porretta Terme",km:"circa 39 km",quota:"932 m (Passo della Collina)",tornanti:"Molti nella salita da Pistoia",diff:2,
