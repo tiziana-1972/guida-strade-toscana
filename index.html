@@ -330,11 +330,11 @@ async function esportaTutto(){
   let e;
   try { e = await window.ESPORTA.prepara(S,T,O); }
   catch { messaggio('File non creato','Qualcosa è andato storto mentre leggevo i ricordi. Non è stato tolto niente: riprova.'); return; }
-  const u = URL.createObjectURL(e.blob);
-  mostra(`<h2>Il tuo file è pronto</h2><p>Contiene ${e.timbri===1?'1 timbro':e.timbri+' timbri'} con i ricordi e ${e.foto===1?'1 foto':e.foto+' foto'}. Aprilo e tocca “ricordi.html” per sfogliarli.</p>
+  const u = [e.pagina,e.copia].map(b=>URL.createObjectURL(b));
+  mostra(`<h2>I tuoi ricordi sono pronti</h2><p>${e.timbri===1?'1 timbro':e.timbri+' timbri'} con i ricordi${O.attivo?` e ${e.foto===1?'1 foto':e.foto+' foto'}`:''}. Trovi i file tra i download del telefono.</p>
     ${e.mancanti?`<p class="avviso">${e.mancanti===1?'Manca 1 foto che adesso non si può':`Mancano ${e.mancanti} foto che adesso non si possono`} scaricare: riprova quando c'è rete.</p>`:''}
-    <div class="tasti"><a class="btn" href="${u}" download="${e.nome}">Salva il file</a><button class="btn alt" data-chiudi>Chiudi</button></div>`);
-  foglio.addEventListener('close',()=>setTimeout(()=>URL.revokeObjectURL(u),60000),{once:true});
+    <div class="tasti"><a class="btn" href="${u[0]}" download="${e.nome}.html">Salva la pagina da sfogliare</a><a class="btn alt" href="${u[1]}" download="${e.nome}.zip">Salva la copia completa (ZIP)</a><button class="btn alt" data-chiudi>Chiudi</button></div>`);
+  foglio.addEventListener('close',()=>setTimeout(()=>u.forEach(x=>URL.revokeObjectURL(x)),60000),{once:true});
 }
 
 function timbraQui(){

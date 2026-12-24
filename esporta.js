@@ -1,5 +1,6 @@
-// "Esporta tutto": un file ZIP con timbri, ricordi e foto, leggibile senza la guida e senza il servizio online.
-//   ricordi.html  da aprire e sfogliare      ricordi.json  per portare i dati altrove      foto/  le immagini
+// "Esporta tutto": timbri, ricordi e foto in due file, leggibili senza la guida e senza il servizio online.
+//   pagina  un solo file .html con le foto dentro: si apre con un tocco e si sfoglia
+//   copia   uno .zip con la pagina, ricordi.json (per portare i dati altrove) e le foto separate
 window.ESPORTA = (() => {
   const TAB = Uint32Array.from({ length: 256 }, (_, n) => { for (let k = 0; k < 8; k++) n = n & 1 ? 0xEDB88320 ^ (n >>> 1) : n >>> 1; return n; });
   const crc = b => { let c = ~0; for (const x of b) c = TAB[(c ^ x) & 255] ^ (c >>> 8); return ~c >>> 0; };
@@ -24,22 +25,24 @@ window.ESPORTA = (() => {
   const due = n => String(n).padStart(2, '0');
   const iso = t => { const d = new Date(t); return `${d.getFullYear()}-${due(d.getMonth() + 1)}-${due(d.getDate())}`; };
 
-  // Dà { blob, nome, timbri, foto, mancanti }: "mancanti" sono le foto che ora non si riescono a scaricare.
+  const inTesto = blob => new Promise((ok, no) => { const r = new FileReader(); r.onload = () => ok(r.result); r.onerror = () => no(r.error); r.readAsDataURL(blob); });
+  const pagina = (ricordi, src) => `<!DOCTYPE html><html lang="it"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Le mie strade della Toscana</title><style>body{font:17px/1.5 system-ui,sans-serif;max-width:720px;margin:auto;padding:20px;color:#22160f}h1{color:#a8441f;line-height:1.1}article{border-top:1px solid #ddd;padding:16px 0}h2{margin:0;font-size:22px}small{color:#6d5a4d}p{white-space:pre-wrap;overflow-wrap:anywhere;margin:6px 0 0}img{max-width:100%;border-radius:8px;margin-top:8px}</style><h1>Le mie strade della Toscana</h1><p>${ricordi.length === 1 ? '1 timbro' : ricordi.length + ' timbri'}, dal più vecchio al più recente. Copia del ${iso(Date.now()).split('-').reverse().join('/')}.</p>${ricordi.map(r => `<article><h2>${esc(r.nome)}</h2><small>${r.data.split('-').reverse().join('/')} · ${r.timbro}</small>${r.ricordo ? `<p>${esc(r.ricordo)}</p>` : ''}${r.foto.map(n => `<img src="${src(n)}" alt="">`).join('')}</article>`).join('')}</html>`;
+
+  // Dà { pagina, copia, nome, timbri, foto, mancanti }: "mancanti" sono le foto che ora non si riescono a scaricare.
   const prepara = async (strade, T, O) => {
-    const enc = new TextEncoder(), foto = [], ricordi = [];
+    const enc = new TextEncoder(), foto = [], ricordi = [], dentro = new Map();
     let mancanti = 0;
     const tutti = strade.flatMap(s => T.visite(s.id).map(x => ({ s, x }))).sort((a, b) => a.x.t - b.x.t);
     for (const { s, x } of tutti) {
       const nomi = [];
       for (const f of O.utente() ? await O.fotoDi(x.v) : []) {
         const nome = `foto/${iso(x.t)}-${s.id}-${f.id.slice(0, 8)}.jpg`;
-        try { foto.push({ nome, dati: new Uint8Array(await (await O.immagine(f)).arrayBuffer()) }); nomi.push(nome); } catch { mancanti++; }
+        try { const b = await O.immagine(f); dentro.set(nome, await inTesto(b)); foto.push({ nome, dati: new Uint8Array(await b.arrayBuffer()) }); nomi.push(nome); } catch { mancanti++; }
       }
       ricordi.push({ strada: s.id, nome: s.nome, zona: s.zona, data: iso(x.t), momento: x.t, timbro: x.modo === 'gps' ? 'sul posto' : 'segnato a mano', ricordo: x.nota || '', foto: nomi });
     }
-    const pagina = `<!DOCTYPE html><html lang="it"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>I miei ricordi</title><style>body{font:17px/1.5 system-ui;max-width:720px;margin:auto;padding:20px}article{border-top:1px solid #ccc;padding:16px 0}h2{margin:0}p{white-space:pre-wrap}img{max-width:100%;margin-top:8px}</style><h1>Le mie strade della Toscana</h1>${ricordi.map(r => `<article><h2>${esc(r.nome)}</h2><small>${r.data.split('-').reverse().join('/')} · ${r.timbro}</small>${r.ricordo ? `<p>${esc(r.ricordo)}</p>` : ''}${r.foto.map(n => `<img src="${n}" alt="">`).join('')}</article>`).join('')}</html>`;
-    const blob = zip([{ nome: 'ricordi.html', dati: enc.encode(pagina) }, { nome: 'ricordi.json', dati: enc.encode(JSON.stringify({ guida: 'Guida delle strade della Toscana', esportato: new Date().toISOString(), ricordi }, null, 2)) }, ...foto]);
-    return { blob, nome: `ricordi-toscana-${iso(Date.now())}.zip`, timbri: ricordi.length, foto: foto.length, mancanti };
+    const copia = zip([{ nome: 'ricordi.html', dati: enc.encode(pagina(ricordi, n => n)) }, { nome: 'ricordi.json', dati: enc.encode(JSON.stringify({ guida: 'Guida delle strade della Toscana', esportato: new Date().toISOString(), ricordi }, null, 2)) }, ...foto]);
+    return { pagina: new Blob([pagina(ricordi, n => dentro.get(n))], { type: 'text/html' }), copia, nome: `ricordi-toscana-${iso(Date.now())}`, timbri: ricordi.length, foto: foto.length, mancanti };
   };
   return { prepara };
 })();
