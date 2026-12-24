@@ -9,6 +9,8 @@ Una guida per motociclisti alle strade e ai passi più belli della Toscana: mapp
 - `toscana.js` – il contorno della Toscana (da openpolis/geojson-italy, ISTAT)
 - `timbri.js` – timbri e ricordi, salvati nel browser di chi usa la guida
 - `online.js`, `config.js`, `supabase/` – login, copia online e foto; `supabase/guida.sql` crea tabelle e permessi. Con `config.js` vuoto questa parte resta spenta
+- `esporta.js` – "Esporta tutto": ZIP con timbri, ricordi e foto
+- Per cambiare servizio online basta riscrivere `online.js` con le stesse funzioni: il resto della guida non sa chi c'è dietro
 - `leaflet/` – la libreria della mappa (Leaflet 1.9.4, licenza BSD)
 - `elenco-passi.md` – l'elenco completo dei passi da aggiungere nelle prossime versioni
 

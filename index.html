@@ -150,6 +150,7 @@ input[type=email],input[type=password]{width:100%;min-height:48px;font:inherit;c
 <script src="config.js"></script>
 <script>if(window.GUIDA_ONLINE.url)document.write('<script src="supabase/supabase.js"><\/script>')</script>
 <script src="online.js"></script>
+<script src="esporta.js"></script>
 <script src="leaflet/leaflet.js"></script>
 <script>
 {
@@ -298,6 +299,7 @@ function paginaRicordi(el){
   const tutti = S.flatMap(s=>T.visite(s.id).map(x=>({s,x}))).sort((a,b)=>b.x.t-a.x.t);
   el.innerHTML = `<div class="testa"><div class="riga"><a class="btn" href="#">← Tutte le strade</a></div><h2>I miei ricordi</h2><p>${tutti.length?`${tutti.length} ${tutti.length===1?'timbro':'timbri'}, dal più recente`:'Il primo timbro ti aspetta'}</p></div>
   <div class="pagina"><h3 style="margin-top:0">Le strade che ho fatto</h3>${tutti.map(({s,x})=>`<article class="ricordo"><a href="#${s.id}">${esc(s.nome)}</a><small>${data(x.t)}${ora(x)} · ${x.modo==='gps'?'sul posto':'segnata a mano'}</small>${x.nota?`<p>${esc(x.nota)}</p>`:''}${fotoHtml(s,x,false)}</article>`).join('')||'<p>Ancora nessuna. Quando arrivi su un passo, tocca “Timbra qui”.</p>'}
+    ${tutti.length?'<div class="tasti"><button class="btn alt" data-esporta>Esporta tutto</button></div>':''}
     <h3>Visti di zona</h3><p>Timbra tutte le strade di una zona e il visto è tuo.</p>
     <ul class="visti">${zone.slice(1).map(z=>{const [a,b]=conta(z);return `<li class="${a===b?'preso':''}"><b>${esc(z)}</b><small>${a===b?'Visto conquistato':`${a} su ${b}`}</small><div class="barra"><i style="width:${a/b*100}%"></i></div></li>`}).join('')}</ul>
   </div>`;
@@ -323,6 +325,18 @@ function timbra(s,t,modo,anche=[]){
     <div class="tasti"><button class="btn" data-chiudi>Fatto</button>${e.nuova?`<button class="btn alt" data-annulla="${e.visita.v}" data-strada="${s.id}">Annulla il timbro</button>`:''}</div>`);
 }
 
+async function esportaTutto(){
+  mostra('<h2>Preparo il file…</h2><p>Con tante foto ci vuole un po\'. Lascia aperta questa pagina.</p>');
+  let e;
+  try { e = await window.ESPORTA.prepara(S,T,O); }
+  catch { messaggio('File non creato','Qualcosa è andato storto mentre leggevo i ricordi. Non è stato tolto niente: riprova.'); return; }
+  const u = URL.createObjectURL(e.blob);
+  mostra(`<h2>Il tuo file è pronto</h2><p>Contiene ${e.timbri===1?'1 timbro':e.timbri+' timbri'} con i ricordi e ${e.foto===1?'1 foto':e.foto+' foto'}. Aprilo e tocca “ricordi.html” per sfogliarli.</p>
+    ${e.mancanti?`<p class="avviso">${e.mancanti===1?'Manca 1 foto che adesso non si può':`Mancano ${e.mancanti} foto che adesso non si possono`} scaricare: riprova quando c'è rete.</p>`:''}
+    <div class="tasti"><a class="btn" href="${u}" download="${e.nome}">Salva il file</a><button class="btn alt" data-chiudi>Chiudi</button></div>`);
+  foglio.addEventListener('close',()=>setTimeout(()=>URL.revokeObjectURL(u),60000),{once:true});
+}
+
 function timbraQui(){
   if (!navigator.geolocation) { messaggio('Posizione non disponibile','Questo browser non dà la posizione. Puoi aprire la strada e segnarla a mano.'); return; }
   mostra('<h2>Cerco dove sei…</h2><p>Ci vuole qualche secondo. La posizione si legge una volta sola e non viene salvata.</p><div class="tasti"><button class="btn alt" data-chiudi>Annulla</button></div>');
@@ -344,13 +358,14 @@ let richiesta = 0;
 foglio.addEventListener('close',()=>{richiesta++;aggiornaTimbri()});
 document.getElementById('timbraQui').addEventListener('click',timbraQui);
 document.addEventListener('click',e=>{
-  const b = e.target.closest('[data-qui],[data-mano],[data-togli],[data-annulla],[data-anche],[data-chiudi],[data-entra],[data-account],[data-esci],[data-sincronizza],[data-aggiungi],[data-apri],[data-via]');
+  const b = e.target.closest('[data-qui],[data-mano],[data-togli],[data-annulla],[data-anche],[data-chiudi],[data-entra],[data-account],[data-esci],[data-sincronizza],[data-aggiungi],[data-apri],[data-esporta],[data-via]');
   if (!b) return;
   const d = b.dataset, s = id => S.find(x=>x.id===id);
   if ('chiudi' in d) foglio.close();
   else if ('qui' in d) timbraQui();
   else if ('entra' in d) foglioEntra();
   else if ('account' in d) foglioAccount();
+  else if ('esporta' in d) esportaTutto();
   else if ('sincronizza' in d) { foglio.close(); O.sincronizza(); }
   else if ('esci' in d) { O.esci(); messaggio('Sei fuori dall\'account','I timbri e i ricordi restano al sicuro nel tuo account: rientra per rivederli.'); }
   else if (d.aggiungi) {
