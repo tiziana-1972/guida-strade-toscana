@@ -7,11 +7,12 @@ Una guida per motociclisti alle strade e ai passi più belli della Toscana: mapp
 - `strade.js` – **i dati delle strade**: per aggiungere o correggere una strada si modifica solo questo file
 - `percorsi.js` e `gpx/` – i percorsi delle strade (calcolati su OpenStreetMap con OSRM) e le tracce GPX da scaricare
 - `toscana.js` – il contorno della Toscana (da openpolis/geojson-italy, ISTAT)
-- `timbri.js` – timbri e ricordi, salvati solo nel browser di chi usa la guida
+- `timbri.js` – timbri e ricordi, salvati nel browser di chi usa la guida
+- `online.js`, `config.js`, `supabase/` – login, copia online e foto; `supabase/guida.sql` crea tabelle e permessi. Con `config.js` vuoto questa parte resta spenta
 - `leaflet/` – la libreria della mappa (Leaflet 1.9.4, licenza BSD)
 - `elenco-passi.md` – l'elenco completo dei passi da aggiungere nelle prossime versioni
 
-Sito statico, senza database e senza login. Mappa © OpenStreetMap.
+Sito statico su GitHub Pages. Mappa © OpenStreetMap.
 
 ## Prossimi passi
 - Aggiungere gli altri passi dell'elenco
