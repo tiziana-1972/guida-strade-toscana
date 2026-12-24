@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Guida delle strade della Toscana</title>
-<meta name="claude:search" content="Guida per motociclisti alle strade e ai passi più belli della Toscana. Una mappa con i passi numerati e, per ognuno, divisi in passi, strade iconiche e strade bianche, il percorso disegnato, una traccia GPX da scaricare e una scheda con lunghezza, quota, tornanti, difficoltà, stagione migliore, una sosta consigliata e un pezzo di storia. Stile guida di viaggio, con lo spazio per un timbro.">
+<meta name="claude:search" content="Guida per motociclisti alle strade e ai passi più belli della Toscana. Una mappa con i passi numerati e, per ognuno, divisi in passi, strade iconiche e strade bianche, il percorso disegnato, una traccia GPX da scaricare e una scheda con lunghezza, quota, tornanti, difficoltà, stagione migliore, una sosta consigliata e un pezzo di storia. Stile guida di viaggio, con i timbri da raccogliere sul posto e i ricordi di ogni strada.">
 <link rel="stylesheet" href="leaflet/leaflet.css">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap">
@@ -69,7 +69,39 @@ footer a{color:inherit}
 .azioni .btn.alt{background:var(--card);color:var(--ink);border:1px solid var(--line)}
 .mini{height:260px;border-radius:12px;border:1px solid var(--line);margin-top:14px;background:light-dark(#efe6dc,#241b16)}
 .diffbar{display:inline-flex;gap:3px;vertical-align:middle;margin-left:6px}.diffbar i{width:16px;height:8px;border-radius:2px;background:var(--line)}.diffbar i.on{background:var(--siena)}
-@media(max-width:600px){.id{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+/* timbri */
+.gioco{display:flex;flex-wrap:wrap;gap:14px 24px;align-items:center;padding-block:16px}
+.gioco .conto{flex:1 1 260px}.conto b{font:700 40px/1 "Barlow Condensed",sans-serif;color:var(--siena)}.conto span{font-size:18px}
+.barra{height:10px;border-radius:5px;background:var(--line);margin-top:8px;overflow:hidden}.barra i{display:block;height:100%;background:var(--siena);border-radius:5px}
+.tasti{display:flex;flex-wrap:wrap;gap:10px}
+.tasti .btn,.foglio .btn{background:var(--siena);color:#fff}.tasti .grande{min-height:56px;font-size:23px;font-weight:700;padding:0 26px}
+.btn.alt,.tasti .btn.alt,.foglio .btn.alt{background:var(--card);color:var(--ink);border:1px solid var(--line)}
+.btn:disabled{opacity:.6}
+.pin.fatta{background:#2f6b3a;color:#fff;border-color:#fff;box-shadow:0 0 0 2px #2f6b3a,0 2px 6px #0005}
+.voce .spunta{margin-left:auto;flex:none;font:700 16px "Barlow Condensed",sans-serif;color:var(--siena);border:2px solid var(--siena);border-radius:6px;padding:2px 7px;transform:rotate(-5deg)}
+.timbro.fatto{border-style:solid;border-width:5px;outline:2px solid var(--siena);outline-offset:-13px}
+.timbro.fatto.mano{border-style:dashed;outline-style:dashed}
+.timbro.fatto small{font-size:14px;font-weight:600}
+@keyframes batti{0%{transform:rotate(8deg) scale(2.2);opacity:0}60%{transform:rotate(-8deg) scale(.94);opacity:1}100%{transform:rotate(-6deg) scale(1)}}
+.timbro.nuovo{animation:batti .45s ease-out}
+@media(prefers-reduced-motion:reduce){.timbro.nuovo{animation:none}}
+.foglio{border:0;border-radius:18px;padding:20px;width:min(94vw,460px);max-height:92vh;overflow-y:auto;background:var(--bg);color:var(--ink)}
+.foglio::backdrop{background:#0009}.foglio h2{margin:0 0 6px;font-size:30px;line-height:1.1}.foglio p{margin:0 0 12px}
+.foglio .tasti{margin-top:14px}.foglio .timbro{margin:6px auto 16px}
+.vinto{background:var(--giallo);color:#22160f;border-radius:12px;padding:10px 14px;font-weight:600}
+.campo{display:block;font-weight:600;margin-bottom:4px}
+textarea,input[type=date]{width:100%;font:inherit;color:inherit;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+textarea{min-height:84px;resize:vertical}input[type=date]{width:auto;min-height:44px}
+textarea:focus-visible,input:focus-visible{outline:3px solid var(--giallo);outline-offset:1px}
+.salvato{display:block;min-height:22px;color:var(--soft);font-size:14px}
+.visita{border-top:1px solid var(--line);padding:14px 0 6px;margin-top:14px}
+.visita .capo{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px}
+.gia{display:flex;flex-wrap:wrap;gap:10px;align-items:end;margin-top:8px}
+.visti{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;list-style:none;padding:0;margin:8px 0 0}
+.visti li{border:2px dashed var(--line);border-radius:12px;padding:10px 12px}.visti b{display:block;font:700 19px/1.15 "Barlow Condensed",sans-serif}
+.visti li.preso{border:3px solid var(--siena);color:var(--siena)}.visti small{color:var(--soft);font-size:14px}.visti .preso small{color:inherit}
+.ricordo{border-top:1px solid var(--line);padding:14px 0}.ricordo a{color:inherit;font:700 23px/1.15 "Barlow Condensed",sans-serif}.ricordo small{display:block;color:var(--soft)}.ricordo p{white-space:pre-wrap;margin-top:4px}
+@media(max-width:600px){.gioco .tasti{width:100%;flex-wrap:nowrap}.gioco .grande{flex:1 1 auto;justify-content:center;padding:0 10px;font-size:21px}.id{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
 </style>
 </head>
 <body>
@@ -77,11 +109,15 @@ footer a{color:inherit}
   <h1>Guida delle strade della Toscana</h1>
   <p>Passi, strade iconiche e strade bianche da fare in moto, con la loro carta d'identità.</p>
 </header>
+<section class="band gioco" aria-label="I miei timbri">
+  <div class="conto" id="conto"></div>
+  <div class="tasti"><button class="btn grande" id="timbraQui">Timbra qui</button><a class="btn alt grande" href="#ricordi">I miei ricordi</a></div>
+</section>
 <div id="mappa" role="region" aria-label="Mappa delle strade"></div>
 <main class="band">
   <div class="filtri" id="tipi" style="margin-bottom:12px"></div>
   <div class="filtri" id="filtri"></div>
-  <div class="legenda"><span><i></i>Facile</span><span><i style="background:#f08a24"></i>Media</span><span><i style="background:#c8321f"></i>Impegnativa</span><span><i style="border-radius:0;height:0;border:0;border-top:3px dashed #6b4a3a;width:22px"></i>Resto della strada</span><span>● passo · ■ strada iconica · ◆ strada bianca</span></div>
+  <div class="legenda"><span><i></i>Facile</span><span><i style="background:#f08a24"></i>Media</span><span><i style="background:#c8321f"></i>Impegnativa</span><span><i style="border-radius:0;height:0;border:0;border-top:3px dashed #6b4a3a;width:22px"></i>Resto della strada</span><span><i style="background:#2f6b3a"></i>Timbrata</span><span>● passo · ■ strada iconica · ◆ strada bianca</span></div>
   <ul class="elenco" id="elenco"></ul>
 </main>
 <footer>
@@ -90,15 +126,17 @@ footer a{color:inherit}
   Mappa © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>.</p>
 </footer>
 <section id="scheda" aria-live="polite"></section>
+<dialog class="foglio" id="foglio" aria-live="polite"></dialog>
 
 <script src="toscana.js"></script>
 <script src="strade.js"></script>
 <script src="percorsi.js"></script>
 <script src="intere.js"></script>
+<script src="timbri.js"></script>
 <script src="leaflet/leaflet.js"></script>
 <script>
 {
-const S = window.STRADE || [];
+const S = window.STRADE || [], T = window.TIMBRI;
 const ORD={passo:0,iconica:1,avventura:2};
 S.sort((a,b)=>(ORD[a.tipo||'passo']-ORD[b.tipo||'passo'])||(b.lat-a.lat));
 S.forEach((s,i)=>s.n=i+1);
@@ -107,7 +145,7 @@ const esc = t => String(t).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&
 const zone = ["Tutte", ...new Set(S.map(s=>s.zona))];
 let zona = "Tutte";
 const tipoDi = s => s.tipo || 'passo';
-const pinHtml = s => `<span class="pin d${s.diff} ${tipoDi(s)}"><b>${s.n}</b></span>`;
+const pinHtml = s => `<span class="pin d${s.diff} ${tipoDi(s)}${T.fatta(s.id)?' fatta':''}"><b>${s.n}</b></span>`;
 const TIPI = [['tutto','Tutto'],['passo','Passi'],['iconica','Strade iconiche'],['avventura','Strade bianche']];
 let tipo = 'tutto';
 const bar = d => `<span class="diffbar">${[1,2,3].map(k=>`<i class="${k<=d?'on':''}"></i>`).join('')}</span>`;
@@ -116,6 +154,8 @@ const bar = d => `<span class="diffbar">${[1,2,3].map(k=>`<i class="${k<=d?'on':
 let map = null, markers = {}, linee = {}, mini = null;
 const P = window.PERCORSI || {}, I = window.INTERE || {};
 const INT = '#6b4a3a';
+const VERDE = '#2f6b3a';
+const coloreDi = s => T.fatta(s.id) ? VERDE : COL[s.diff];
 const COL = ['','#e0a400','#e07a10','#c8321f'];
 if (window.L) {
   map = L.map('mappa',{scrollWheelZoom:false,zoomSnap:.25}).setView([43.45,11.1],7.5);
@@ -129,7 +169,7 @@ if (window.L) {
   S.forEach(s=>{
     if (P[s.id]) {
       L.polyline(P[s.id],{color:'#fff',weight:7,opacity:.8,interactive:false}).addTo(map);
-      linee[s.id] = L.polyline(P[s.id],{color:COL[s.diff],weight:4}).addTo(map).on('click',()=>{location.hash=s.id});
+      linee[s.id] = L.polyline(P[s.id],{color:coloreDi(s),weight:4}).addTo(map).on('click',()=>{location.hash=s.id});
     }
   });
   S.forEach(s=>{
@@ -143,21 +183,134 @@ if (window.L) {
   document.getElementById('mappa').innerHTML='<p style="padding:20px">La mappa non si è caricata. L\'elenco qui sotto funziona lo stesso.</p>';
 }
 
+const visibili = () => S.filter(s=>(tipo==='tutto'||tipoDi(s)===tipo)&&(zona==='Tutte'||s.zona===zona));
+function disegnaElenco(){
+  document.getElementById('elenco').innerHTML = visibili().map(s=>`<li><button class="voce" data-id="${s.id}">${pinHtml(s)}<span><b>${esc(s.nome)}</b><small>${esc(s.quota)} · ${esc(s.km)} · ${DIFF[s.diff]}</small></span>${T.fatta(s.id)?'<span class="spunta">TIMBRATA</span>':''}</button></li>`).join('');
+}
+
 function disegna(){
   document.getElementById('tipi').innerHTML = TIPI.map(([k,t])=>`<button class="chip tipo" aria-pressed="${k===tipo}" data-t="${k}">${t} (${k==='tutto'?S.length:S.filter(s=>tipoDi(s)===k).length})</button>`).join('');
   const zoneOk = new Set(S.filter(s=>tipo==='tutto'||tipoDi(s)===tipo).map(s=>s.zona));
   if (zona!=='Tutte' && !zoneOk.has(zona)) zona='Tutte';
   document.getElementById('filtri').innerHTML = zone.filter(z=>z==='Tutte'||zoneOk.has(z)).map(z=>`<button class="chip" aria-pressed="${z===zona}" data-z="${esc(z)}">${esc(z)}</button>`).join('');
-  const vis = S.filter(s=>(tipo==='tutto'||tipoDi(s)===tipo)&&(zona==="Tutte"||s.zona===zona));
-  document.getElementById('elenco').innerHTML = vis.map(s=>`<li><button class="voce" data-id="${s.id}">${pinHtml(s)}<span><b>${esc(s.nome)}</b><small>${esc(s.quota)} · ${esc(s.km)} · ${DIFF[s.diff]}</small></span></button></li>`).join('');
+  const vis = visibili();
+  disegnaElenco();
   if (map) {
     S.forEach(s=>{const on=vis.includes(s);markers[s.id].setOpacity(on?1:.25);if(linee[s.id])linee[s.id].setStyle({opacity:on?1:.2})});
     if (vis.length) map.fitBounds(L.latLngBounds(vis.flatMap(s=>P[s.id]||[[s.lat,s.lng]])).pad(.1),{maxZoom:10});
   }
 }
 
+// ---- timbri e ricordi ----
+const foglio = document.getElementById('foglio');
+const data = t => new Date(t).toLocaleDateString('it-IT',{day:'numeric',month:'long',year:'numeric'});
+const ora = x => x.modo==='gps' ? ' alle '+new Date(x.t).toLocaleTimeString('it-IT',{hour:'2-digit',minute:'2-digit'}) : '';
+const kmTesto = k => k<1 ? Math.round(k*100)*10+' m' : (k<10?k.toFixed(1).replace('.',','):Math.round(k))+' km';
+const oggiIso = () => {const d=new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`};
+const conta = z => {const l=S.filter(s=>s.zona===z);return [l.filter(s=>T.fatta(s.id)).length,l.length]};
+const NON_SALVATO = 'Questo browser non permette di salvare. Succede con la navigazione privata o con la memoria piena.';
+const timbroHtml = (s,x,nuovo) => `<div class="timbro fatto ${x.modo} ${nuovo?'nuovo':''}"><span><b>${esc(s.nome)}</b><small>${data(x.t)}<br>${x.modo==='gps'?'timbrata sul posto':'segnata a mano'}</small></span></div>`;
+const notaHtml = (s,x) => `<label class="campo" for="nota-${x.v}">Due parole di ricordo</label>
+  <textarea id="nota-${x.v}" data-nota="${x.v}" data-strada="${s.id}" placeholder="Una curva, un incontro, il panino sul passo… Puoi dettare con il microfono della tastiera.">${esc(x.nota)}</textarea><span class="salvato" role="status"></span>`;
+
+function timbriHtml(s){
+  const v = T.visite(s.id);
+  return (v.length ? timbroHtml(s,v[v.length-1]) + v.slice().reverse().map(x=>`<div class="visita"><div class="capo"><b>${data(x.t)}${ora(x)}</b><button class="btn alt" data-togli="${x.v}" data-strada="${s.id}">Togli timbro</button></div>${notaHtml(s,x)}</div>`).join('')
+    : `<div class="timbro"><span><b>Spazio per il timbro</b><small>Quando sei sul posto, tocca “Timbra qui”</small></span></div>`)
+  + `<div class="tasti" style="justify-content:center;margin-top:16px"><button class="btn" data-qui>Timbra qui</button></div>
+    <h3>${v.length?"L'hai fatta anche un altro giorno?":"L'hai già fatta?"}</h3><p>Segnala a mano con la data: il timbro avrà il bordo tratteggiato.</p>
+    <div class="gia"><label><span class="campo">Quando</span><input type="date" id="quando" max="${oggiIso()}" value="${oggiIso()}"></label><button class="btn alt" data-mano="${s.id}">Segna a mano</button></div>`;
+}
+
+function aggiornaTimbri(){
+  const n = S.filter(s=>T.fatta(s.id)).length, visti = zone.slice(1).filter(z=>{const [a,b]=conta(z);return a===b}).length;
+  document.getElementById('conto').innerHTML = `<b>${n}</b> <span>${n===1?'strada timbrata':'strade timbrate'} su ${S.length}${visti?` · ${visti} ${visti===1?'visto':'visti'} di zona`:''}</span><div class="barra"><i style="width:${n/S.length*100}%"></i></div>`;
+  S.forEach(s=>{
+    if (markers[s.id]) markers[s.id].setIcon(L.divIcon({className:'',html:pinHtml(s),iconSize:[30,30],iconAnchor:[15,15]}));
+    if (linee[s.id]) linee[s.id].setStyle({color:coloreDi(s)});
+  });
+  disegnaElenco();
+  const s = S.find(s=>s.id===location.hash.slice(1)), box = document.getElementById('timbri');
+  if (s && box) box.innerHTML = timbriHtml(s);
+  if (location.hash==='#ricordi') paginaRicordi(document.getElementById('scheda'));
+}
+
+function paginaRicordi(el){
+  if (mini){mini.remove();mini=null}
+  const tutti = S.flatMap(s=>T.visite(s.id).map(x=>({s,x}))).sort((a,b)=>b.x.t-a.x.t);
+  el.innerHTML = `<div class="testa"><div class="riga"><a class="btn" href="#">← Tutte le strade</a></div><h2>I miei ricordi</h2><p>${tutti.length?`${tutti.length} ${tutti.length===1?'timbro':'timbri'}, dal più recente`:'Il primo timbro ti aspetta'}</p></div>
+  <div class="pagina"><h3 style="margin-top:0">Le strade che ho fatto</h3>${tutti.map(({s,x})=>`<article class="ricordo"><a href="#${s.id}">${esc(s.nome)}</a><small>${data(x.t)}${ora(x)} · ${x.modo==='gps'?'sul posto':'segnata a mano'}</small>${x.nota?`<p>${esc(x.nota)}</p>`:''}</article>`).join('')||'<p>Ancora nessuna. Quando arrivi su un passo, tocca “Timbra qui”.</p>'}
+    <h3>Visti di zona</h3><p>Timbra tutte le strade di una zona e il visto è tuo.</p>
+    <ul class="visti">${zone.slice(1).map(z=>{const [a,b]=conta(z);return `<li class="${a===b?'preso':''}"><b>${esc(z)}</b><small>${a===b?'Visto conquistato':`${a} su ${b}`}</small><div class="barra"><i style="width:${a/b*100}%"></i></div></li>`}).join('')}</ul>
+  </div>`;
+  el.classList.add('aperta');el.scrollTop=0;document.body.style.overflow='hidden';
+  document.title='I miei ricordi · Guida delle strade della Toscana';
+}
+
+const mostra = html => {foglio.innerHTML=html;if(!foglio.open)foglio.showModal()};
+const messaggio = (titolo,testo,altro='') => mostra(`<h2>${titolo}</h2><p>${testo}</p>${altro}<div class="tasti"><button class="btn" data-chiudi>Chiudi</button></div>`);
+
+function timbra(s,t,modo,anche=[]){
+  const [prima,tot] = conta(s.zona);
+  const e = T.aggiungi(s.id,t,modo);
+  if (!e) { messaggio('Timbro non salvato',NON_SALVATO); return; }
+  aggiornaTimbri();
+  const vinto = prima<tot && conta(s.zona)[0]===tot;
+  mostra(`${timbroHtml(s,e.visita,e.nuova)}
+    ${e.nuova?'':'<p>Questa strada aveva già il timbro di quel giorno: eccolo.</p>'}
+    ${vinto?`<p class="vinto">Visto conquistato: ${esc(s.zona)} è completa!</p>`:''}
+    ${notaHtml(s,e.visita)}
+    ${anche.length?`<p style="margin-top:8px">Qui vicino c’è anche:</p><div class="tasti" style="margin-top:0">${anche.map(a=>`<button class="btn alt" data-anche="${a.s.id}">Timbra ${esc(a.s.nome)}</button>`).join('')}</div>`:''}
+    <div class="tasti"><button class="btn" data-chiudi>Fatto</button>${e.nuova?`<button class="btn alt" data-annulla="${e.visita.v}" data-strada="${s.id}">Annulla il timbro</button>`:''}</div>`);
+}
+
+function timbraQui(){
+  if (!navigator.geolocation) { messaggio('Posizione non disponibile','Questo browser non dà la posizione. Puoi aprire la strada e segnarla a mano.'); return; }
+  mostra('<h2>Cerco dove sei…</h2><p>Ci vuole qualche secondo. La posizione si legge una volta sola e non viene salvata.</p><div class="tasti"><button class="btn alt" data-chiudi>Annulla</button></div>');
+  const giro = ++richiesta;
+  navigator.geolocation.getCurrentPosition(p=>{
+    if (giro!==richiesta) return;
+    const l = T.vicine(S,P,[p.coords.latitude,p.coords.longitude],p.coords.accuracy/1000);
+    if (p.coords.accuracy>3000) { messaggio('Posizione troppo imprecisa','Il telefono dà solo una zona indicativa. Attiva la posizione precisa per il browser e riprova.'); return; }
+    const qui = l.filter(x=>x.qui);
+    if (qui.length) timbra(qui[0].s,Date.now(),'gps',qui.slice(1,4));
+    else messaggio('Qui non c\'è un timbro','Le strade della guida più vicine a te sono:',`<ul>${l.slice(0,3).map(x=>`<li><a href="#${x.s.id}" data-chiudi style="color:inherit">${esc(x.s.nome)}</a>, a ${kmTesto(x.km)} in linea d'aria</li>`).join('')}</ul>`);
+  },err=>{
+    if (giro!==richiesta) return;
+    messaggio('Non riesco a leggere la posizione',err.code===1?'Il permesso è negato. Puoi darlo nelle impostazioni del browser, oppure aprire la strada e segnarla a mano.':'Il segnale non arriva. Riprova all\'aperto, oppure apri la strada e segnala a mano.');
+  },{enableHighAccuracy:true,timeout:20000,maximumAge:0});
+}
+let richiesta = 0;
+
+foglio.addEventListener('close',()=>{richiesta++;aggiornaTimbri()});
+document.getElementById('timbraQui').addEventListener('click',timbraQui);
+document.addEventListener('click',e=>{
+  const b = e.target.closest('[data-qui],[data-mano],[data-togli],[data-annulla],[data-anche],[data-chiudi]');
+  if (!b) return;
+  const d = b.dataset, s = id => S.find(x=>x.id===id);
+  if ('chiudi' in d) foglio.close();
+  else if ('qui' in d) timbraQui();
+  else if (d.anche) timbra(s(d.anche),Date.now(),'gps');
+  else if (d.mano) {
+    const q = document.getElementById('quando').value;
+    if (!q || q>oggiIso()) { messaggio('Controlla la data','Scegli il giorno in cui hai fatto la strada: non può essere nel futuro.'); return; }
+    timbra(s(d.mano),new Date(q+'T12:00:00').getTime(),'mano');
+  }
+  else if (d.annulla) { if (T.togli(d.strada,d.annulla)) foglio.close(); else messaggio('Non ho potuto togliere il timbro',NON_SALVATO); }
+  else if (d.togli) {
+    if (!d.sicura) { d.sicura='1'; b.textContent='Tocca ancora per togliere'; setTimeout(()=>{delete d.sicura;b.textContent='Togli timbro'},4000); return; }
+    if (T.togli(d.strada,d.togli)) aggiornaTimbri(); else messaggio('Non ho potuto togliere il timbro',NON_SALVATO);
+  }
+});
+// I ricordi si salvano da soli mentre scrivi.
+document.addEventListener('input',e=>{
+  const d = e.target.dataset; if (!d.nota) return;
+  e.target.nextElementSibling.textContent = T.cambia(d.strada,d.nota,{nota:e.target.value}) ? 'Salvato' : 'Non salvato: '+NON_SALVATO;
+});
+
 function scheda(id){
   const el = document.getElementById('scheda');
+  if (id==='ricordi') { paginaRicordi(el); return; }
   const i = S.findIndex(s=>s.id===id);
   if (mini){mini.remove();mini=null}
   if (i<0){el.classList.remove('aperta');el.innerHTML='';document.body.style.overflow='';return}
@@ -181,7 +334,7 @@ function scheda(id){
     <h3>Quando andare</h3><p>${esc(s.stagione)}</p>
     <h3>Sosta consigliata</h3><p>${esc(s.sosta)}</p>
     <h3>Un po' di storia</h3><p>${esc(s.storia)}</p>
-    <div class="timbro"><span><b>Spazio per il timbro</b><small>Presto potrai timbrare le strade che hai fatto</small></span></div>
+    <div id="timbri">${timbriHtml(s)}</div>
     <div class="azioni">
       ${P[s.id]?`<a class="btn" href="gpx/${s.id}.gpx" download="${s.id}.gpx">GPX del passo</a>`:''}
       ${I[s.id]?`<a class="btn" href="gpx/${s.id}-intera.gpx" download="${s.id}-intera.gpx">GPX strada intera</a>`:''}
@@ -197,7 +350,7 @@ function scheda(id){
     mini.attributionControl.setPrefix(false);
     L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:18,attribution:'© OpenStreetMap'}).addTo(mini);
     const li = I[s.id] ? L.polyline(I[s.id],{color:INT,weight:3,opacity:.7,dashArray:'6 5'}).addTo(mini) : null;
-    const ln = L.polyline(P[s.id],{color:COL[s.diff],weight:6}).addTo(mini);
+    const ln = L.polyline(P[s.id],{color:coloreDi(s),weight:6}).addTo(mini);
     L.marker([s.lat,s.lng],{icon:L.divIcon({className:'',html:pinHtml(s),iconSize:[30,30],iconAnchor:[15,15]})}).addTo(mini);
     mini.fitBounds((li||ln).getBounds().pad(.08));
   }
@@ -207,10 +360,10 @@ function scheda(id){
 document.getElementById('tipi').addEventListener('click',e=>{const b=e.target.closest('.chip');if(b){tipo=b.dataset.t;disegna()}});
 document.getElementById('filtri').addEventListener('click',e=>{const b=e.target.closest('.chip');if(b){zona=b.dataset.z;disegna()}});
 document.getElementById('elenco').addEventListener('click',e=>{const b=e.target.closest('.voce');if(b)location.hash=b.dataset.id});
-document.addEventListener('keydown',e=>{if(e.key==='Escape'&&location.hash)location.hash=''});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&location.hash&&!foglio.open)location.hash=''});
 const route=()=>{const h=location.hash.slice(1);scheda(h);if(!h)document.title='Guida delle strade della Toscana'};
 window.addEventListener('hashchange',route);
-disegna();route();
+disegna();aggiornaTimbri();route();
 }
 </script>
 </body>
