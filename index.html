@@ -102,7 +102,6 @@ textarea:focus-visible,input:focus-visible{outline:3px solid var(--giallo);outli
 .salvato{display:block;min-height:22px;color:var(--soft);font-size:14px}
 .conto .salva{display:block;font-size:15px;color:var(--soft);margin-top:6px}
 .link{background:none;border:0;padding:10px 4px;margin:-10px -4px;font:inherit;color:inherit;text-decoration:underline;cursor:pointer}
-input[type=email],input[type=password]{width:100%;min-height:48px;font:inherit;color:inherit;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:0 12px;margin-bottom:12px}
 .avviso{font-weight:600;color:var(--siena)}.avviso:empty{display:none}
 .foto{display:grid;grid-template-columns:repeat(auto-fill,minmax(88px,1fr));gap:8px;margin:8px 0}.foto:empty{display:none}
 .foto button{padding:0;border:1px solid var(--line);border-radius:10px;overflow:hidden;aspect-ratio:1;background:var(--card);color:var(--soft);cursor:pointer;font:13px Barlow,sans-serif}
@@ -148,8 +147,8 @@ input[type=email],input[type=password]{width:100%;min-height:48px;font:inherit;c
 <script src="intere.js"></script>
 <script src="timbri.js"></script>
 <script src="config.js"></script>
-<script>if(window.GUIDA_ONLINE.url)document.write('<script src="supabase/supabase.js"><\/script>')</script>
-<script src="online.js"></script>
+<script src="archivio.js"></script>
+<script src="drive.js"></script>
 <script src="esporta.js"></script>
 <script src="leaflet/leaflet.js"></script>
 <script>
@@ -230,44 +229,74 @@ const NON_SALVATO = 'Questo browser non permette di salvare. Succede con la navi
 const timbroHtml = (s,x,nuovo) => `<div class="timbro fatto ${x.modo} ${nuovo?'nuovo':''}"><span><b>${esc(s.nome)}</b><small>${data(x.t)}<br>${x.modo==='gps'?'timbrata sul posto':'segnata a mano'}</small></span></div>`;
 const notaHtml = (s,x) => `<label class="campo" for="nota-${x.v}">Due parole di ricordo</label>
   <textarea id="nota-${x.v}" maxlength="5000" data-nota="${x.v}" data-strada="${s.id}" placeholder="Una curva, un incontro, il panino sul passo… Puoi dettare con il microfono della tastiera.">${esc(x.nota)}</textarea><span class="salvato" role="status"></span>${fotoHtml(s,x,true)}`;
-const O = window.ONLINE;
+const A = window.ARCHIVIO, D = window.DRIVE;
 // Riquadro delle foto di un ricordo: le immagini arrivano dopo, con riempiFoto().
-const fotoHtml = (s,x,aggiungi) => !O.attivo ? '' : O.utente() ? `<div class="foto" data-foto="${x.v}"></div>${aggiungi?`<button class="btn alt" data-aggiungi="${x.v}" data-strada="${s.id}">Aggiungi foto</button> <span class="avviso" role="status"></span>`:''}`
-  : aggiungi ? '<p style="margin:0">Per aggiungere le foto <button class="link" data-entra>entra nel tuo account</button>.</p>' : '';
+const fotoHtml = (s,x,aggiungi) => `<div class="foto" data-foto="${x.v}"></div>${aggiungi?`<button class="btn alt" data-aggiungi="${x.v}" data-strada="${s.id}">Aggiungi foto</button> <span class="avviso" role="status"></span>`:''}`;
 const indirizzi = new Map();   // id foto -> indirizzo dell'immagine in memoria
 async function riempiFoto(){
-  if (!O.utente || !O.utente()) return;
-  for (const box of document.querySelectorAll('[data-foto]')) {
-    const l = await O.fotoDi(box.dataset.foto).catch(()=>[]);
-    if (box.dataset.ids === l.map(f=>f.id).join()) continue;
-    box.dataset.ids = l.map(f=>f.id).join();
+  const caselle = [...document.querySelectorAll('[data-foto]')]; if (!caselle.length) return;
+  const tutte = await A.foto().catch(()=>[]);
+  for (const box of caselle) {
+    const l = tutte.filter(f=>f.v===box.dataset.foto), ids = l.map(f=>f.id).join();
+    if (box.dataset.ids === ids) continue;
+    box.dataset.ids = ids;
     box.replaceChildren(...l.map(f=>{
-      const b = document.createElement('button');
-      b.dataset.apri = f.id; b.setAttribute('aria-label','Apri la foto'); b.textContent = '…';
-      const metti = u => {const i=new Image();i.alt='';i.src=u;b.replaceChildren(i)};
-      if (indirizzi.has(f.id)) metti(indirizzi.get(f.id));
-      else O.immagine(f).then(blob=>{const u=URL.createObjectURL(blob);indirizzi.set(f.id,u);metti(u)}).catch(()=>{b.textContent='Senza rete'});
+      if (!indirizzi.has(f.id)) indirizzi.set(f.id,URL.createObjectURL(f.blob));
+      const b = document.createElement('button'), i = new Image();
+      b.dataset.apri = f.id; b.setAttribute('aria-label','Apri la foto'); i.alt = ''; i.src = indirizzi.get(f.id);
+      b.append(i);
       return b;
     }));
   }
 }
-const STATI = {attesa:'Salvato qui, tra poco anche online',invio:'Salvo online…',salvato:'Tutto salvato online','senza-rete':'Senza rete: salvato qui, andrà online da solo',errore:'Salvato qui, ma non ancora online',rientra:'Rientra per salvare online'};
-function aggiornaConto(){
-  const el = document.getElementById('salva'); if (!el) return;
-  el.innerHTML = !O.attivo ? 'Salvati solo su questo telefono' : !O.utente() ? 'Salvati solo su questo telefono · <button class="link" data-entra>Entra</button>'
-    : `${O.stato()==='senza-rete'&&navigator.onLine?'L\'archivio online non risponde: salvato qui, ci riprovo da solo':STATI[O.stato()]} · ${O.stato()==='rientra'?'<button class="link" data-entra>Entra</button>':'<button class="link" data-account>Account</button>'}`;
+// Promemoria: dopo 5 novità senza una copia, lo dice sotto il conteggio.
+async function aggiornaConto(){
+  const n = await A.daCopiare().catch(()=>0), el = document.getElementById('salva'); if (!el) return;
+  el.innerHTML = n>=5 ? `Hai ${n} novità solo su questo telefono · <a class="link" href="#ricordi">Salvane una copia</a>` : 'Salvati su questo telefono';
 }
-const foglioEntra = () => mostra(`<h2>Entra</h2><p>Timbri, ricordi e foto si salvano online e li ritrovi su ogni telefono. I timbri che hai già fatto qui vengono con te.</p>
-  <form id="entra"><label class="campo" for="email">Email</label><input type="email" id="email" autocomplete="username" required>
-  <label class="campo" for="password">Password</label><input type="password" id="password" autocomplete="current-password" required>
-  <p class="avviso" role="alert"></p><div class="tasti"><button class="btn">Entra</button><button type="button" class="btn alt" data-chiudi>Annulla</button></div></form>
-  <p style="margin:14px 0 0;color:var(--soft);font-size:15px">Per ora si entra solo su invito.</p>`);
-async function foglioAccount(){
-  const n = await O.daMandare(); if (!O.utente()) return;
-  mostra(`<h2>Il mio account</h2><p style="overflow-wrap:anywhere">${esc(O.utente().email)}</p><p>${n?`${n===1?'Una cosa ancora':n+' cose ancora'} da mandare online.`:'È tutto online.'}</p>
-  <div class="tasti"><button class="btn" data-sincronizza>Salva online adesso</button><button class="btn alt" data-esci>Esci</button></div>
-  <form id="cambia" style="margin-top:20px"><label class="campo" for="nuova">Nuova password (almeno 8 caratteri)</label><input type="password" id="nuova" autocomplete="new-password" minlength="8" required>
-  <p class="avviso" role="alert"></p><div class="tasti" style="margin-top:0"><button class="btn alt">Cambia password</button><button type="button" class="btn alt" data-chiudi>Chiudi</button></div></form>`);
+const copieHtml = pieno => `<h3>Le mie copie</h3><p>I ricordi stanno su questo telefono. Una copia li salva se lo cambi o lo perdi.</p>
+  <div class="tasti" style="margin-top:12px">${D.attivo?'<button class="btn" data-drive>Salva su Google Drive</button>':''}${pieno?'<button class="btn alt" data-esporta>Esporta tutto</button>':''}<button class="btn alt" data-riprendi>Riprendi da una copia</button></div>`;
+const GUAI = {rete:'Non c\'è rete, oppure Google non risponde. Riprova tra poco.',finestra:'Il browser ha bloccato la finestra di Google. Consenti i popup per questo sito e riprova.',rifiutato:'L\'accesso a Google non è stato completato.',permesso:'Per salvare la copia bisogna lasciare attiva la casella di Google Drive nella finestra di Google.',scaduto:'L\'accesso a Google è scaduto. Tocca di nuovo il pulsante.',pieno:'Lo spazio del tuo account Google è pieno.'};
+const foglioDrive = avviso => mostra(`<h2>Copia su Google Drive</h2><p>Timbri, ricordi e foto vanno in una cartella del <b>tuo</b> Drive. La guida vede solo i file che crea lei. Se hai già una copia, la unisce a quello che c'è qui.</p>
+  <p class="avviso" role="alert">${avviso||''}</p><div class="tasti"><button class="btn" data-copia disabled>Un momento…</button><button class="btn alt" data-chiudi>Chiudi</button></div>`);
+async function apriDrive(avviso){
+  foglioDrive(avviso);
+  const b = foglio.querySelector('[data-copia]');
+  try { await D.prepara(); b.disabled=false; b.textContent='Continua con Google'; }
+  catch { b.textContent='Continua con Google'; foglio.querySelector('.avviso').textContent=GUAI.rete; }
+}
+let copiaInCorso = false;
+async function copiaDrive(){
+  if (copiaInCorso) return;
+  copiaInCorso = true;
+  const accesso = D.accedi();   // subito, dentro il tocco
+  mostra('<h2>Copia su Google Drive</h2><p id="passo" role="status">Aspetto Google…</p><p style="color:var(--soft)">Lascia aperta questa pagina.</p>');
+  try {
+    await accesso;
+    const r = await D.copia(t=>{const p=document.getElementById('passo');if(p)p.textContent=t});
+    messaggio('Copia salvata',`È tutto nel tuo Google Drive, nella cartella “Guida delle strade della Toscana”.${r.riportate?` Ho anche riportato qui ${r.riportate===1?'una foto':r.riportate+' foto'}.`:''}`);
+  } catch (e) {
+    console.warn('Copia su Drive non riuscita',e);
+    apriDrive(GUAI[e.tipo]||(e.message==='memoria'?NON_SALVATO:'La copia non è riuscita. Quello che hai sul telefono è al sicuro: riprova.'));
+  }
+  copiaInCorso = false;
+  aggiornaTimbri();
+}
+function riprendiCopia(){
+  const scegli = document.createElement('input');
+  scegli.type='file'; scegli.accept='.zip,application/zip';
+  scegli.onchange = async()=>{
+    if (!scegli.files[0]) return;
+    mostra('<h2>Riprendo la copia…</h2><p>Lascia aperta questa pagina.</p>');
+    const prima = T.tutte().filter(x=>!x.tolta).length;
+    try {
+      const r = await window.ESPORTA.riprendi(scegli.files[0],A), n = T.tutte().filter(x=>!x.tolta).length-prima;
+      if (!prima) A.copiato(Date.now());   // telefono nuovo: quello che c'è viene tutto dalla copia
+      aggiornaTimbri();
+      messaggio('Copia ripresa',`${n>0?(n===1?'Aggiunto 1 timbro':`Aggiunti ${n} timbri`):'Nessun timbro nuovo'} e ${r.foto===1?'1 foto':r.foto+' foto'}. Quello che avevi già è rimasto.${r.perse?` Nel file mancavano ${r.perse} foto.`:''}`);
+    } catch (e) { messaggio('Copia non ripresa',e.message==='memoria'||e.name==='QuotaExceededError'?NON_SALVATO:'Questo file non sembra una copia della guida. Scegli il file che finisce con .zip.'); }
+  };
+  scegli.click();
 }
 
 function timbriHtml(s){
@@ -299,7 +328,7 @@ function paginaRicordi(el){
   const tutti = S.flatMap(s=>T.visite(s.id).map(x=>({s,x}))).sort((a,b)=>b.x.t-a.x.t);
   el.innerHTML = `<div class="testa"><div class="riga"><a class="btn" href="#">← Tutte le strade</a></div><h2>I miei ricordi</h2><p>${tutti.length?`${tutti.length} ${tutti.length===1?'timbro':'timbri'}, dal più recente`:'Il primo timbro ti aspetta'}</p></div>
   <div class="pagina"><h3 style="margin-top:0">Le strade che ho fatto</h3>${tutti.map(({s,x})=>`<article class="ricordo"><a href="#${s.id}">${esc(s.nome)}</a><small>${data(x.t)}${ora(x)} · ${x.modo==='gps'?'sul posto':'segnata a mano'}</small>${x.nota?`<p>${esc(x.nota)}</p>`:''}${fotoHtml(s,x,false)}</article>`).join('')||'<p>Ancora nessuna. Quando arrivi su un passo, tocca “Timbra qui”.</p>'}
-    ${tutti.length?'<div class="tasti"><button class="btn alt" data-esporta>Esporta tutto</button></div>':''}
+    ${copieHtml(tutti.length)}
     <h3>Visti di zona</h3><p>Timbra tutte le strade di una zona e il visto è tuo.</p>
     <ul class="visti">${zone.slice(1).map(z=>{const [a,b]=conta(z);return `<li class="${a===b?'preso':''}"><b>${esc(z)}</b><small>${a===b?'Visto conquistato':`${a} su ${b}`}</small><div class="barra"><i style="width:${a/b*100}%"></i></div></li>`}).join('')}</ul>
   </div>`;
@@ -327,13 +356,14 @@ function timbra(s,t,modo,anche=[]){
 
 async function esportaTutto(){
   mostra('<h2>Preparo il file…</h2><p>Con tante foto ci vuole un po\'. Lascia aperta questa pagina.</p>');
+  const inizio = Date.now();
   let e;
-  try { e = await window.ESPORTA.prepara(S,T,O); }
+  try { e = await window.ESPORTA.prepara(S,T,A); }
   catch { messaggio('File non creato','Qualcosa è andato storto mentre leggevo i ricordi. Non è stato tolto niente: riprova.'); return; }
   const u = [e.pagina,e.copia].map(b=>URL.createObjectURL(b));
-  mostra(`<h2>I tuoi ricordi sono pronti</h2><p>${e.timbri===1?'1 timbro':e.timbri+' timbri'} con i ricordi${O.attivo?` e ${e.foto===1?'1 foto':e.foto+' foto'}`:''}. Trovi i file tra i download del telefono.</p>
-    ${e.mancanti?`<p class="avviso">${e.mancanti===1?'Manca 1 foto che adesso non si può':`Mancano ${e.mancanti} foto che adesso non si possono`} scaricare: riprova quando c'è rete.</p>`:''}
+  mostra(`<h2>I tuoi ricordi sono pronti</h2><p>${e.timbri===1?'1 timbro':e.timbri+' timbri'} con i ricordi e ${e.foto===1?'1 foto':e.foto+' foto'}. Trovi i file tra i download del telefono.</p>
     <div class="tasti"><a class="btn" href="${u[0]}" download="${e.nome}.html">Salva la pagina da sfogliare</a><a class="btn alt" href="${u[1]}" download="${e.nome}.zip">Salva la copia completa (ZIP)</a><button class="btn alt" data-chiudi>Chiudi</button></div>`);
+  foglio.querySelector('[download$=".zip"]').addEventListener('click',()=>A.copiato(inizio));   // solo lo ZIP si può riprendere
   foglio.addEventListener('close',()=>setTimeout(()=>u.forEach(x=>URL.revokeObjectURL(x)),60000),{once:true});
 }
 
@@ -358,25 +388,24 @@ let richiesta = 0;
 foglio.addEventListener('close',()=>{richiesta++;aggiornaTimbri()});
 document.getElementById('timbraQui').addEventListener('click',timbraQui);
 document.addEventListener('click',e=>{
-  const b = e.target.closest('[data-qui],[data-mano],[data-togli],[data-annulla],[data-anche],[data-chiudi],[data-entra],[data-account],[data-esci],[data-sincronizza],[data-aggiungi],[data-apri],[data-esporta],[data-via]');
+  const b = e.target.closest('[data-qui],[data-mano],[data-togli],[data-annulla],[data-anche],[data-chiudi],[data-drive],[data-copia],[data-riprendi],[data-aggiungi],[data-apri],[data-esporta],[data-via]');
   if (!b) return;
   const d = b.dataset, s = id => S.find(x=>x.id===id);
   if ('chiudi' in d) foglio.close();
   else if ('qui' in d) timbraQui();
-  else if ('entra' in d) foglioEntra();
-  else if ('account' in d) foglioAccount();
+  else if ('drive' in d) apriDrive();
+  else if ('copia' in d) copiaDrive();
+  else if ('riprendi' in d) riprendiCopia();
   else if ('esporta' in d) esportaTutto();
-  else if ('sincronizza' in d) { foglio.close(); O.sincronizza(); }
-  else if ('esci' in d) { O.esci(); messaggio('Sei fuori dall\'account','I timbri e i ricordi restano al sicuro nel tuo account: rientra per rivederli.'); }
   else if (d.aggiungi) {
     const scegli = document.createElement('input'), nota = b.nextElementSibling;
     scegli.type='file'; scegli.accept='image/*'; scegli.multiple=true;
     scegli.onchange = async()=>{
       if (!scegli.files.length) return;
       b.disabled=true; nota.textContent='Preparo le foto…';
-      const no = await O.aggiungiFoto(d.strada,d.aggiungi,[...scegli.files]);
+      const no = await A.aggiungi(d.strada,d.aggiungi,[...scegli.files]);
       b.disabled=false; nota.textContent = no ? `${no===1?'Una foto non si è potuta':no+' foto non si sono potute'} salvare.` : '';
-      riempiFoto();
+      riempiFoto(); aggiornaConto();
     };
     scegli.click();
   }
@@ -387,7 +416,7 @@ document.addEventListener('click',e=>{
   }
   else if (d.via) {
     if (!d.sicura) { d.sicura='1'; b.textContent='Tocca ancora per togliere'; return; }
-    O.togliFoto(d.via).then(()=>foglio.close(),()=>messaggio('Foto non tolta',NON_SALVATO));
+    A.togli(d.via).then(()=>foglio.close(),()=>messaggio('Foto non tolta',NON_SALVATO));
   }
   else if (d.anche) timbra(s(d.anche),Date.now(),'gps');
   else if (d.mano) {
@@ -395,24 +424,11 @@ document.addEventListener('click',e=>{
     if (!q || q>oggiIso()) { messaggio('Controlla la data','Scegli il giorno in cui hai fatto la strada: non può essere nel futuro.'); return; }
     timbra(s(d.mano),new Date(q+'T12:00:00').getTime(),'mano');
   }
-  else if (d.annulla) { if (T.togli(d.strada,d.annulla)) foglio.close(); else messaggio('Non ho potuto togliere il timbro',NON_SALVATO); }
+  else if (d.annulla) { if (T.togli(d.strada,d.annulla)) A.togliDi(d.annulla).catch(()=>{}).then(()=>foglio.close()); else messaggio('Non ho potuto togliere il timbro',NON_SALVATO); }
   else if (d.togli) {
-    if (!d.sicura) { d.sicura='1'; b.textContent='Tocca ancora per togliere'; setTimeout(()=>{delete d.sicura;b.textContent='Togli timbro'},4000); return; }
-    if (T.togli(d.strada,d.togli)) aggiornaTimbri(); else messaggio('Non ho potuto togliere il timbro',NON_SALVATO);
+    if (!d.sicura) { d.sicura='1'; b.textContent=document.querySelector(`[data-foto="${d.togli}"] button`)?'Tocca ancora: toglie anche le foto':'Tocca ancora per togliere'; setTimeout(()=>{delete d.sicura;b.textContent='Togli timbro'},4000); return; }
+    if (T.togli(d.strada,d.togli)) A.togliDi(d.togli).catch(()=>{}).then(aggiornaTimbri); else messaggio('Non ho potuto togliere il timbro',NON_SALVATO);
   }
-});
-document.addEventListener('submit',async e=>{
-  const f = e.target, avviso = f.querySelector('.avviso'), b = f.querySelector('.btn');
-  e.preventDefault(); b.disabled=true; avviso.textContent='Un momento…';
-  const errore = f.id==='entra' ? await O.entra(f.email.value.trim(),f.password.value) : await O.cambiaPassword(f.nuova.value);
-  b.disabled=false;
-  if (errore) { avviso.textContent=errore; return; }
-  if (f.id==='entra') { if (f.isConnected) foglio.close(); } else { f.reset(); avviso.textContent='Password cambiata.'; }
-});
-window.addEventListener('online-cambiato',e=>{
-  aggiornaConto();
-  // Se si sta scrivendo un ricordo non si ridisegna niente sotto le dita.
-  if (e.detail.dati && !(document.activeElement && document.activeElement.dataset.nota && !foglio.open)) aggiornaTimbri();
 });
 // I ricordi si salvano da soli mentre scrivi.
 document.addEventListener('input',e=>{

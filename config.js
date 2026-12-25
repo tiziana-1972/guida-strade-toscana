@@ -1,4 +1,3 @@
-// Collegamento a Supabase. Finché è vuoto, la guida funziona come prima: timbri solo sul telefono, niente login e niente foto.
-// Qui vanno SOLO l'indirizzo del progetto e la chiave "publishable" (sb_publishable_…), che sono pubblici.
-// La chiave "secret" non va mai scritta qui: questo file lo può leggere chiunque.
-window.GUIDA_ONLINE = { url: '', chiave: '' };
+// Copia facoltativa su Google Drive. Finché è vuoto, il pulsante "Salva su Google Drive" non compare e tutto il resto funziona.
+// Qui va SOLO l'ID client (finisce con .apps.googleusercontent.com), che è pubblico. Il "client secret" non serve e non va mai scritto qui.
+window.GUIDA_DRIVE = { client: '' };
