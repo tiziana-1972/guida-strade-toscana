@@ -102,7 +102,7 @@ textarea:focus-visible,input:focus-visible{outline:3px solid var(--giallo);outli
 .salvato{display:block;min-height:22px;color:var(--soft);font-size:14px}
 .conto .salva{display:block;font-size:15px;color:var(--soft);margin-top:6px}
 .link{background:none;border:0;padding:10px 4px;margin:-10px -4px;font:inherit;color:inherit;text-decoration:underline;cursor:pointer}
-.detta{display:inline-flex;align-items:center;gap:8px;margin:0 8px 8px 0}.detta[aria-pressed=true]{background:var(--siena);color:#fff}
+.detta{display:inline-flex;align-items:center;gap:8px;margin-right:8px}.detta,[data-aggiungi]{vertical-align:top;margin-top:4px}.detta[aria-pressed=true]{background:var(--siena);color:#fff}
 .avviso{font-weight:600;color:var(--siena)}.avviso:empty{display:none}
 .foto{display:grid;grid-template-columns:repeat(auto-fill,minmax(88px,1fr));gap:8px;margin:8px 0}.foto:empty{display:none}
 .foto button{padding:0;border:1px solid var(--line);border-radius:10px;overflow:hidden;aspect-ratio:1;background:var(--card);color:var(--soft);cursor:pointer;font:13px Barlow,sans-serif}
@@ -457,10 +457,10 @@ function detta(b){
   r.onend = ()=>{
     if (ascolto===r) ascolto = null;
     b.setAttribute('aria-pressed','false'); testo.textContent='Detta';
-    if (guaio) esito.textContent = guaio; else if (esito.textContent==='Parla pure…') esito.textContent='';
+    if (guaio) esito.textContent = guaio; else if (esito.textContent==='Ti ascolto, parla pure…') esito.textContent='';
   };
   ascolto = r;
-  b.setAttribute('aria-pressed','true'); testo.textContent='Ti ascolto, tocca per finire'; esito.textContent='Parla pure…';
+  b.setAttribute('aria-pressed','true'); testo.textContent='Ho finito'; esito.textContent='Ti ascolto, parla pure…';
   try { r.start(); } catch { guaio='La dettatura non è partita. Riprova.'; r.onend(); }
 }
 const zitto = ()=>{ if (ascolto) { const r = ascolto; ascolto = null; r.abort(); } };
