@@ -3,7 +3,7 @@
 Una guida per motociclisti alle strade e ai passi più belli della Toscana: mappa, e per ogni strada una "carta d'identità" (lunghezza, quota, tornanti, difficoltà, stagione, sosta, storia) con i timbri da raccogliere sul posto e i ricordi.
 
 ## Come è fatta
-- `index.html` – la pagina (mappa + elenco + schede)
+- `index.html` – la pagina (mappa + elenco + schede). Le note si possono dettare con la voce dove il browser lo permette
 - `strade.js` – **i dati delle strade**: per aggiungere o correggere una strada si modifica solo questo file
 - `percorsi.js` e `gpx/` – i percorsi delle strade (calcolati su OpenStreetMap con OSRM) e le tracce GPX da scaricare
 - `toscana.js` – il contorno della Toscana (da openpolis/geojson-italy, ISTAT)

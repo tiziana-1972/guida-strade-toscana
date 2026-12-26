@@ -102,6 +102,7 @@ textarea:focus-visible,input:focus-visible{outline:3px solid var(--giallo);outli
 .salvato{display:block;min-height:22px;color:var(--soft);font-size:14px}
 .conto .salva{display:block;font-size:15px;color:var(--soft);margin-top:6px}
 .link{background:none;border:0;padding:10px 4px;margin:-10px -4px;font:inherit;color:inherit;text-decoration:underline;cursor:pointer}
+.detta{display:inline-flex;align-items:center;gap:8px;margin:0 8px 8px 0}.detta[aria-pressed=true]{background:var(--siena);color:#fff}
 .avviso{font-weight:600;color:var(--siena)}.avviso:empty{display:none}
 .foto{display:grid;grid-template-columns:repeat(auto-fill,minmax(88px,1fr));gap:8px;margin:8px 0}.foto:empty{display:none}
 .foto button{padding:0;border:1px solid var(--line);border-radius:10px;overflow:hidden;aspect-ratio:1;background:var(--card);color:var(--soft);cursor:pointer;font:13px Barlow,sans-serif}
@@ -227,8 +228,11 @@ const oggiIso = () => {const d=new Date();return `${d.getFullYear()}-${String(d.
 const conta = z => {const l=S.filter(s=>s.zona===z);return [l.filter(s=>T.fatta(s.id)).length,l.length]};
 const NON_SALVATO = 'Questo browser non permette di salvare. Succede con la navigazione privata o con la memoria piena.';
 const timbroHtml = (s,x,nuovo) => `<div class="timbro fatto ${x.modo} ${nuovo?'nuovo':''}"><span><b>${esc(s.nome)}</b><small>${data(x.t)}<br>${x.modo==='gps'?'timbrata sul posto':'segnata a mano'}</small></span></div>`;
+// Dettatura: la fa il browser (Chrome e Safari sì, Firefox no). Dove manca, il pulsante non compare.
+const Ascolto = window.SpeechRecognition || window.webkitSpeechRecognition;
+const MICROFONO = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>';
 const notaHtml = (s,x) => `<label class="campo" for="nota-${x.v}">Due parole di ricordo</label>
-  <textarea id="nota-${x.v}" maxlength="5000" data-nota="${x.v}" data-strada="${s.id}" placeholder="Una curva, un incontro, il panino sul passo… Puoi dettare con il microfono della tastiera.">${esc(x.nota)}</textarea><span class="salvato" role="status"></span>${fotoHtml(s,x,true)}`;
+  <textarea id="nota-${x.v}" maxlength="5000" data-nota="${x.v}" data-strada="${s.id}" placeholder="Una curva, un incontro, il panino sul passo…">${esc(x.nota)}</textarea><span class="salvato" role="status"></span>${Ascolto?`<button class="btn alt detta" data-detta="${x.v}" aria-pressed="false">${MICROFONO}<span>Detta</span></button>`:''}${fotoHtml(s,x,true)}`;
 const A = window.ARCHIVIO, D = window.DRIVE;
 // Riquadro delle foto di un ricordo: le immagini arrivano dopo, con riempiFoto().
 const fotoHtml = (s,x,aggiungi) => `<div class="foto" data-foto="${x.v}"></div>${aggiungi?`<button class="btn alt" data-aggiungi="${x.v}" data-strada="${s.id}">Aggiungi foto</button> <span class="avviso" role="status"></span>`:''}`;
@@ -388,7 +392,7 @@ let richiesta = 0;
 foglio.addEventListener('close',()=>{richiesta++;aggiornaTimbri()});
 document.getElementById('timbraQui').addEventListener('click',timbraQui);
 document.addEventListener('click',e=>{
-  const b = e.target.closest('[data-qui],[data-mano],[data-togli],[data-annulla],[data-anche],[data-chiudi],[data-drive],[data-copia],[data-riprendi],[data-aggiungi],[data-apri],[data-esporta],[data-via]');
+  const b = e.target.closest('[data-qui],[data-mano],[data-togli],[data-annulla],[data-anche],[data-chiudi],[data-drive],[data-copia],[data-riprendi],[data-aggiungi],[data-apri],[data-esporta],[data-via],[data-detta]');
   if (!b) return;
   const d = b.dataset, s = id => S.find(x=>x.id===id);
   if ('chiudi' in d) foglio.close();
@@ -397,6 +401,7 @@ document.addEventListener('click',e=>{
   else if ('copia' in d) copiaDrive();
   else if ('riprendi' in d) riprendiCopia();
   else if ('esporta' in d) esportaTutto();
+  else if (d.detta) detta(b);
   else if (d.aggiungi) {
     const scegli = document.createElement('input'), nota = b.nextElementSibling;
     scegli.type='file'; scegli.accept='image/*'; scegli.multiple=true;
@@ -430,8 +435,40 @@ document.addEventListener('click',e=>{
     if (T.togli(d.strada,d.togli)) A.togliDi(d.togli).catch(()=>{}).then(aggiornaTimbri); else messaggio('Non ho potuto togliere il timbro',NON_SALVATO);
   }
 });
+const NON_SENTO = {'not-allowed':'Il microfono non è permesso. Puoi attivarlo nelle impostazioni del browser per questo sito.','service-not-allowed':'Questo browser non permette di dettare. Prova con Chrome.','audio-capture':'Non trovo un microfono.','no-speech':'Non ho sentito niente. Tocca “Detta” e riprova.',network:'Per dettare serve la rete. Qui puoi scrivere a mano.'};
+let ascolto = null;   // dettatura in corso
+function detta(b){
+  if (ascolto && ascolto.b===b) { ascolto.stop(); return; }
+  zitto();
+  const campo = document.getElementById('nota-'+b.dataset.detta), esito = campo.nextElementSibling, r = new Ascolto();
+  const prima = campo.value.trimEnd(), testo = b.querySelector('span');
+  let guaio = '';
+  r.b = b; r.lang = 'it-IT'; r.interimResults = true;
+  r.onresult = e=>{
+    if (ascolto!==r || !campo.isConnected) return;
+    // Su Android ogni risultato può ripetere quello prima: in quel caso lo sostituisce, non si somma.
+    let detto = '';
+    for (const {0:{transcript}} of e.results) { const t = transcript.trim(); detto = t.startsWith(detto) ? t : detto+' '+t; }
+    if (!detto) return;
+    campo.value = (prima ? prima+' '+detto : detto[0].toUpperCase()+detto.slice(1)).slice(0,5000);
+    campo.dispatchEvent(new Event('input',{bubbles:true}));
+  };
+  r.onerror = e=>{ if (e.error!=='aborted') guaio = NON_SENTO[e.error]||'La dettatura si è interrotta. Riprova.'; };
+  r.onend = ()=>{
+    if (ascolto===r) ascolto = null;
+    b.setAttribute('aria-pressed','false'); testo.textContent='Detta';
+    if (guaio) esito.textContent = guaio; else if (esito.textContent==='Parla pure…') esito.textContent='';
+  };
+  ascolto = r;
+  b.setAttribute('aria-pressed','true'); testo.textContent='Ti ascolto, tocca per finire'; esito.textContent='Parla pure…';
+  try { r.start(); } catch { guaio='La dettatura non è partita. Riprova.'; r.onend(); }
+}
+const zitto = ()=>{ if (ascolto) { const r = ascolto; ascolto = null; r.abort(); } };
+foglio.addEventListener('close',zitto);
+window.addEventListener('hashchange',zitto);
 // I ricordi si salvano da soli mentre scrivi.
 document.addEventListener('input',e=>{
+  if (e.isTrusted && e.target.dataset.nota) zitto();   // se si scrive a mano, vince la mano
   const d = e.target.dataset; if (!d.nota) return;
   e.target.nextElementSibling.textContent = T.cambia(d.strada,d.nota,{nota:e.target.value}) ? 'Salvato' : 'Non salvato: '+NON_SALVATO;
 });
