@@ -229,7 +229,8 @@ const conta = z => {const l=S.filter(s=>s.zona===z);return [l.filter(s=>T.fatta(
 const NON_SALVATO = 'Questo browser non permette di salvare. Succede con la navigazione privata o con la memoria piena.';
 const timbroHtml = (s,x,nuovo) => `<div class="timbro fatto ${x.modo} ${nuovo?'nuovo':''}"><span><b>${esc(s.nome)}</b><small>${data(x.t)}<br>${x.modo==='gps'?'timbrata sul posto':'segnata a mano'}</small></span></div>`;
 // Dettatura: la fa il browser (Chrome e Safari sì, Firefox no). Dove manca, il pulsante non compare.
-const Ascolto = window.SpeechRecognition || window.webkitSpeechRecognition;
+// Dentro altre app Android ("; wv") il comando esiste ma non risponde mai.
+const Ascolto = !/; wv\)/.test(navigator.userAgent) && (window.SpeechRecognition || window.webkitSpeechRecognition);
 const MICROFONO = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>';
 const notaHtml = (s,x) => `<label class="campo" for="nota-${x.v}">Due parole di ricordo</label>
   <textarea id="nota-${x.v}" maxlength="5000" data-nota="${x.v}" data-strada="${s.id}" placeholder="Una curva, un incontro, il panino sul passo…">${esc(x.nota)}</textarea><span class="salvato" role="status"></span>${Ascolto?`<button class="btn alt detta" data-detta="${x.v}" aria-pressed="false">${MICROFONO}<span>Detta</span></button>`:''}${fotoHtml(s,x,true)}`;
@@ -436,34 +437,48 @@ document.addEventListener('click',e=>{
   }
 });
 const NON_SENTO = {'not-allowed':'Il microfono non è permesso. Puoi attivarlo nelle impostazioni del browser per questo sito.','service-not-allowed':'Questo browser non permette di dettare. Prova con Chrome.','audio-capture':'Non trovo un microfono.','no-speech':'Non ho sentito niente. Tocca “Detta” e riprova.',network:'Per dettare serve la rete. Qui puoi scrivere a mano.'};
-let ascolto = null;   // dettatura in corso
+const SORDO = 'Qui il microfono non risponde. Prova ad aprire la guida con Chrome, oppure scrivi a mano.';
+let ascolto = null;   // dettatura in corso: { r, b, chiudi }
 function detta(b){
-  if (ascolto && ascolto.b===b) { ascolto.stop(); return; }
+  if (ascolto && ascolto.b===b) { ascolto.chiudi(); return; }
   zitto();
   const campo = document.getElementById('nota-'+b.dataset.detta), esito = campo.nextElementSibling, r = new Ascolto();
-  const prima = campo.value.trimEnd(), testo = b.querySelector('span');
-  let guaio = '';
-  r.b = b; r.lang = 'it-IT'; r.interimResults = true;
+  const prima = campo.value.trimEnd(), testo = b.querySelector('span'), ATTESA = 'Ti ascolto, parla pure…';
+  let partita = false, sentito = false, aperta = true;   // aperta = si accettano ancora parole
+  // Il pulsante torna "Detta" subito: certi browser non avvisano mai che la dettatura è finita.
+  const riposa = avviso=>{
+    clearTimeout(guardia);
+    if (!ascolto || ascolto.r!==r) return;
+    ascolto = null;
+    b.setAttribute('aria-pressed','false'); testo.textContent='Detta';
+    if (avviso) esito.textContent = avviso; else if (esito.textContent===ATTESA) esito.textContent='';
+  };
+  const spegni = ()=>{ aperta = false; try { r.abort(); } catch { /* non era partita */ } };
+  // Se non arriva niente lo dice, senza chiudere: potrebbe esserci ancora la richiesta del permesso.
+  const guardia = setTimeout(()=>{ if (!sentito) esito.textContent = partita ? 'Non sento ancora niente. Se stai già parlando, qui la dettatura non funziona: scrivi a mano.' : 'Se il telefono chiede il microfono, consentilo. Se non chiede niente, qui la voce non funziona: apri la guida con Chrome.'; },7000);
+  r.lang = 'it-IT'; r.interimResults = true;
+  r.onstart = ()=>{ partita = true; };
   r.onresult = e=>{
-    if (ascolto!==r || !campo.isConnected) return;
+    if (!aperta || !campo.isConnected) return;
     // Su Android ogni risultato può ripetere quello prima: in quel caso lo sostituisce, non si somma.
     let detto = '';
     for (const {0:{transcript}} of e.results) { const t = transcript.trim(); detto = t.startsWith(detto) ? t : detto+' '+t; }
     if (!detto) return;
+    sentito = true;
     campo.value = (prima ? prima+' '+detto : detto[0].toUpperCase()+detto.slice(1)).slice(0,5000);
     campo.dispatchEvent(new Event('input',{bubbles:true}));
   };
-  r.onerror = e=>{ if (e.error!=='aborted') guaio = NON_SENTO[e.error]||'La dettatura si è interrotta. Riprova.'; };
-  r.onend = ()=>{
-    if (ascolto===r) ascolto = null;
-    b.setAttribute('aria-pressed','false'); testo.textContent='Detta';
-    if (guaio) esito.textContent = guaio; else if (esito.textContent==='Ti ascolto, parla pure…') esito.textContent='';
-  };
-  ascolto = r;
-  b.setAttribute('aria-pressed','true'); testo.textContent='Ho finito'; esito.textContent='Ti ascolto, parla pure…';
-  try { r.start(); } catch { guaio='La dettatura non è partita. Riprova.'; r.onend(); }
+  r.onerror = e=>{ if (e.error!=='aborted') riposa(NON_SENTO[e.error]||'La dettatura si è interrotta. Riprova.'); };
+  r.onend = ()=>riposa(sentito ? '' : NON_SENTO['no-speech']);
+  ascolto = { r, b, spegni:()=>{ riposa(); spegni(); }, chiudi:()=>{
+    riposa(partita || sentito ? '' : SORDO);
+    try { r.stop(); } catch { /* non era partita */ }
+    setTimeout(spegni,2000);   // il tempo di ricevere le ultime parole
+  } };
+  b.setAttribute('aria-pressed','true'); testo.textContent='Ho finito'; esito.textContent=ATTESA;
+  try { r.start(); } catch { riposa(SORDO); }
 }
-const zitto = ()=>{ if (ascolto) { const r = ascolto; ascolto = null; r.abort(); } };
+const zitto = ()=>{ if (ascolto) ascolto.spegni(); };
 foglio.addEventListener('close',zitto);
 window.addEventListener('hashchange',zitto);
 // I ricordi si salvano da soli mentre scrivi.
