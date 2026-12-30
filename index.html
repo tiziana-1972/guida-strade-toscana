@@ -84,6 +84,9 @@ footer a{color:inherit}
 .btn.alt,.tasti .btn.alt,.foglio .btn.alt{background:var(--card);color:var(--ink);border:1px solid var(--line)}
 .btn:disabled{opacity:.6}
 .pin.fatta{background:#2f6b3a;color:#fff;border-color:#fff;box-shadow:0 0 0 2px #2f6b3a,0 2px 6px #0005}
+.pin.vietata{background:#6b6b6b;color:#fff;border-color:#c8321f}
+.voce .spunta.no{color:#c8321f;border-color:#c8321f;transform:none;font-size:14px;text-align:center;max-width:92px;line-height:1.1}
+.divieto{border:3px solid #c8321f;border-radius:12px;padding:14px 16px;margin-bottom:24px}.divieto b{font:700 24px/1.1 "Barlow Condensed",sans-serif;color:#c8321f}.divieto p{margin:6px 0}.divieto a{color:inherit;font-weight:600}
 .voce .spunta{margin-left:auto;flex:none;font:700 16px "Barlow Condensed",sans-serif;color:var(--siena);border:2px solid var(--siena);border-radius:6px;padding:2px 7px;transform:rotate(-5deg)}
 .timbro.fatto{border-style:solid;border-width:5px;outline:2px solid var(--siena);outline-offset:-13px}
 .timbro.fatto.mano{border-style:dashed;outline-style:dashed}
@@ -158,12 +161,13 @@ const S = window.STRADE || [], T = window.TIMBRI;
 const ORD={passo:0,iconica:1,avventura:2};
 S.sort((a,b)=>(ORD[a.tipo||'passo']-ORD[b.tipo||'passo'])||(b.lat-a.lat));
 S.forEach((s,i)=>s.n=i+1);
+const APERTE = S.filter(s=>!s.divieto);   // si timbrano e contano per i visti solo queste
 const DIFF = ["","Facile","Media","Impegnativa"];
 const esc = t => String(t).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const zone = ["Tutte", ...new Set(S.map(s=>s.zona))];
 let zona = "Tutte";
 const tipoDi = s => s.tipo || 'passo';
-const pinHtml = s => `<span class="pin d${s.diff} ${tipoDi(s)}${T.fatta(s.id)?' fatta':''}"><b>${s.n}</b></span>`;
+const pinHtml = s => `<span class="pin d${s.diff} ${tipoDi(s)}${s.divieto?' vietata':T.fatta(s.id)?' fatta':''}"><b>${s.n}</b></span>`;
 const TIPI = [['tutto','Tutto'],['passo','Passi'],['iconica','Strade iconiche'],['avventura','Strade bianche']];
 let tipo = 'tutto';
 const bar = d => `<span class="diffbar">${[1,2,3].map(k=>`<i class="${k<=d?'on':''}"></i>`).join('')}</span>`;
@@ -173,7 +177,7 @@ let map = null, markers = {}, linee = {}, mini = null;
 const P = window.PERCORSI || {}, I = window.INTERE || {};
 const INT = '#6b4a3a';
 const VERDE = '#2f6b3a';
-const coloreDi = s => T.fatta(s.id) ? VERDE : COL[s.diff];
+const coloreDi = s => s.divieto ? '#6b6b6b' : T.fatta(s.id) ? VERDE : COL[s.diff];
 const COL = ['','#e0a400','#e07a10','#c8321f'];
 if (window.L) {
   map = L.map('mappa',{scrollWheelZoom:false,zoomSnap:.25}).setView([43.45,11.1],7.5);
@@ -192,7 +196,7 @@ if (window.L) {
   });
   S.forEach(s=>{
     const m = L.marker([s.lat,s.lng],{icon:L.divIcon({className:'',html:pinHtml(s),iconSize:[30,30],iconAnchor:[15,15]}),title:s.nome}).addTo(map);
-    m.bindTooltip(s.nome,{direction:'top',offset:[0,-14]});
+    m.bindTooltip(s.nome+(s.divieto?' (vietata alle moto)':''),{direction:'top',offset:[0,-14]});
     m.on('click',()=>{location.hash=s.id});
     markers[s.id]=m;
   });
@@ -203,7 +207,7 @@ if (window.L) {
 
 const visibili = () => S.filter(s=>(tipo==='tutto'||tipoDi(s)===tipo)&&(zona==='Tutte'||s.zona===zona));
 function disegnaElenco(){
-  document.getElementById('elenco').innerHTML = visibili().map(s=>`<li><button class="voce" data-id="${s.id}">${pinHtml(s)}<span><b>${esc(s.nome)}</b><small>${esc(s.quota)} · ${esc(s.km)} · ${DIFF[s.diff]}</small></span>${T.fatta(s.id)?'<span class="spunta">TIMBRATA</span>':''}</button></li>`).join('');
+  document.getElementById('elenco').innerHTML = visibili().map(s=>`<li><button class="voce" data-id="${s.id}">${pinHtml(s)}<span><b>${esc(s.nome)}</b><small>${esc(s.quota)} · ${esc(s.km)} · ${DIFF[s.diff]}</small></span>${s.divieto?'<span class="spunta no">VIETATA ALLE MOTO</span>':T.fatta(s.id)?'<span class="spunta">TIMBRATA</span>':''}</button></li>`).join('');
 }
 
 function disegna(){
@@ -225,7 +229,7 @@ const data = t => new Date(t).toLocaleDateString('it-IT',{day:'numeric',month:'l
 const ora = x => x.modo==='gps' ? ' alle '+new Date(x.t).toLocaleTimeString('it-IT',{hour:'2-digit',minute:'2-digit'}) : '';
 const kmTesto = k => k<1 ? Math.round(k*100)*10+' m' : (k<10?k.toFixed(1).replace('.',','):Math.round(k))+' km';
 const oggiIso = () => {const d=new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`};
-const conta = z => {const l=S.filter(s=>s.zona===z);return [l.filter(s=>T.fatta(s.id)).length,l.length]};
+const conta = z => {const l=APERTE.filter(s=>s.zona===z);return [l.filter(s=>T.fatta(s.id)).length,l.length]};
 const NON_SALVATO = 'Questo browser non permette di salvare. Succede con la navigazione privata o con la memoria piena.';
 const timbroHtml = (s,x,nuovo) => `<div class="timbro fatto ${x.modo} ${nuovo?'nuovo':''}"><span><b>${esc(s.nome)}</b><small>${data(x.t)}<br>${x.modo==='gps'?'timbrata sul posto':'segnata a mano'}</small></span></div>`;
 // Dettatura: la fa il browser (Chrome e Safari sì, Firefox no). Dove manca, il pulsante non compare.
@@ -305,6 +309,7 @@ function riprendiCopia(){
 }
 
 function timbriHtml(s){
+  if (s.divieto) return '<div class="timbro"><span><b>Spazio per il timbro</b><small>Si potrà timbrare quando la strada riapre alle moto</small></span></div>';
   const v = T.visite(s.id);
   return (v.length ? timbroHtml(s,v[v.length-1]) + v.slice().reverse().map(x=>`<div class="visita"><div class="capo"><b>${data(x.t)}${ora(x)}</b><button class="btn alt" data-togli="${x.v}" data-strada="${s.id}">Togli timbro</button></div>${notaHtml(s,x)}</div>`).join('')
     : `<div class="timbro"><span><b>Spazio per il timbro</b><small>Quando sei sul posto, tocca “Timbra qui”</small></span></div>`)
@@ -314,8 +319,8 @@ function timbriHtml(s){
 }
 
 function aggiornaTimbri(){
-  const n = S.filter(s=>T.fatta(s.id)).length, visti = zone.slice(1).filter(z=>{const [a,b]=conta(z);return a===b}).length;
-  document.getElementById('conto').innerHTML = `<b>${n}</b> <span>${n===1?'strada timbrata':'strade timbrate'} su ${S.length}${visti?` · ${visti} ${visti===1?'visto':'visti'} di zona`:''}</span><div class="barra"><i style="width:${n/S.length*100}%"></i></div><span class="salva" id="salva"></span>`;
+  const n = APERTE.filter(s=>T.fatta(s.id)).length, visti = zone.slice(1).filter(z=>{const [a,b]=conta(z);return a===b}).length;
+  document.getElementById('conto').innerHTML = `<b>${n}</b> <span>${n===1?'strada timbrata':'strade timbrate'} su ${APERTE.length}${visti?` · ${visti} ${visti===1?'visto':'visti'} di zona`:''}</span><div class="barra"><i style="width:${n/APERTE.length*100}%"></i></div><span class="salva" id="salva"></span>`;
   aggiornaConto();
   S.forEach(s=>{
     if (markers[s.id]) markers[s.id].setIcon(L.divIcon({className:'',html:pinHtml(s),iconSize:[30,30],iconAnchor:[15,15]}));
@@ -378,7 +383,7 @@ function timbraQui(){
   const giro = ++richiesta;
   navigator.geolocation.getCurrentPosition(p=>{
     if (giro!==richiesta) return;
-    const l = T.vicine(S,P,[p.coords.latitude,p.coords.longitude],p.coords.accuracy/1000);
+    const l = T.vicine(APERTE,P,[p.coords.latitude,p.coords.longitude],p.coords.accuracy/1000);
     if (p.coords.accuracy>3000) { messaggio('Posizione troppo imprecisa','Il telefono dà solo una zona indicativa. Attiva la posizione precisa per il browser e riprova.'); return; }
     const qui = l.filter(x=>x.qui);
     if (qui.length) timbra(qui[0].s,Date.now(),'gps',qui.slice(1,4));
@@ -500,9 +505,10 @@ function scheda(id){
   <div class="testa"><div class="riga"><a class="btn" href="#">← Tutte le strade</a><span class="num" style="font-size:22px">${({passo:'Passo',iconica:'Strada iconica',avventura:'Strada bianca'})[tipoDi(s)]} · N. ${s.n}</span></div>
     <h2>${esc(s.nome)}</h2><p>${esc(s.strada)} · ${esc(s.zona)}</p></div>
   <div class="pagina">
+    ${s.divieto?`<div class="divieto" role="note"><b>Ora è vietata alle moto</b><p>${esc(s.divieto)}</p>${s.linkDivieto?`<a href="${esc(s.linkDivieto)}" target="_blank" rel="noopener">Leggi la notizia</a>`:''}</div>`:''}
     <h3 style="margin-top:0">Carta d'identità</h3>
     <dl class="id">
-      <div class="largo"><dt>Percorso consigliato</dt><dd>${esc(s.tratto)}</dd></div>
+      <div class="largo"><dt>${s.divieto?'Percorso':'Percorso consigliato'}</dt><dd>${esc(s.tratto)}</dd></div>
       <div><dt>Lunghezza</dt><dd>${esc(s.km)}</dd></div>
       <div><dt>Quota massima</dt><dd>${esc(s.quota)}</dd></div>
       <div><dt>Tornanti</dt><dd>${esc(s.tornanti)}</dd></div>
@@ -516,7 +522,7 @@ function scheda(id){
     <h3>Un po' di storia</h3><p>${esc(s.storia)}</p>
     <div id="timbri">${timbriHtml(s)}</div>
     <div class="azioni">
-      ${P[s.id]?`<a class="btn" href="gpx/${s.id}.gpx" download="${s.id}.gpx">GPX del passo</a>`:''}
+      ${P[s.id]&&!s.divieto?`<a class="btn" href="gpx/${s.id}.gpx" download="${s.id}.gpx">GPX del passo</a>`:''}
       ${I[s.id]?`<a class="btn" href="gpx/${s.id}-intera.gpx" download="${s.id}-intera.gpx">GPX strada intera</a>`:''}
       ${s.link?`<a class="btn" href="${esc(s.link)}" target="_blank" rel="noopener">${esc(s.linkTesto||'Traccia ufficiale')}</a>`:''}
       <a class="btn" href="${gmaps}" target="_blank" rel="noopener">Apri in Google Maps</a>

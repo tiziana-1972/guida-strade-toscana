@@ -1,5 +1,6 @@
 // Le strade della guida. Per aggiungere o correggere una strada basta modificare questo elenco.
 // diff: 1 = facile, 2 = media, 3 = impegnativa
+// divieto: se c'è, la strada è vietata alle moto. Compare l'avviso, non si timbra e non conta per i visti. Quando riapre si toglie la riga.
 window.STRADE = [
 {id:"futa",intera:"SS65 intera: Firenze – Passo della Futa – Passo della Raticosa – Bologna, circa 123 km",nome:"Passo della Futa",strada:"SS65 della Futa",zona:"Mugello e Appennino",lat:44.0936,lng:11.2864,
  tratto:"Firenze – Pratolino – Cafaggiolo – Passo della Futa",km:"circa 48 km",quota:"903 m",tornanti:"Pochi: curvoni ampi e veloci",diff:1,
@@ -67,6 +68,14 @@ window.STRADE = [
  stagione:"Da aprile a ottobre. La luce migliore è al pomeriggio.",
  sosta:"Arni, piccolo paese tra le cave. Da qui si scende anche verso Seravezza.",
  storia:"Le Alpi Apuane sono montagne di marmo: dalla strada si vedono le cave bianche, che sembrano neve anche d'estate."},
+{id:"acquasparta",nome:"Acquasparta (Campocecina)",strada:"SP73dir e SP59 di Campocecina",zona:"Lunigiana e Apuane",lat:44.11835,lng:10.12215,
+ divieto:"Dal bivio della Spolverina, dopo Castelpoggio, fino a Campocecina la strada è chiusa a moto e bici per un'ordinanza del Comune di Carrara. L'ultima notizia che abbiamo è di giugno 2026: prima di andare chiedi alla polizia locale di Carrara.",
+ linkDivieto:"https://www.ildolomiti.it/altra-montagna/attualita/2026/riapre-il-rifugio-carrara-a-campocecina-tutto-esaurito-per-il-pranzo-inaugurale-ma-la-strada-di-accesso-dopo-cinque-anni-rimane-chiusa-alle-due-ruote",
+ tratto:"Carrara – Castelpoggio – bivio della Spolverina – Piazzale dell'Uccelliera – Campocecina (parcheggio di Acquasparta)",km:"circa 20 km",quota:"circa 1270 m",tornanti:"Una ventina",diff:3,
+ carattere:"Una salita continua dalla città del marmo ai prati di Campocecina. Si torna per la stessa strada. Ci sono tratti stretti e punti dissestati, e può passare qualche camion delle cave. Oltre il parcheggio, verso la Cava dei Poeti e Foce di Pianza, il fondo diventa sterrato e sconnesso.",
+ stagione:"Da maggio a ottobre. In inverno neve e ghiaccio sono frequenti e la strada può essere chiusa.",
+ sosta:"Il Piazzale dell'Uccelliera, a circa 1190 m, con la vista sulle cave e sul mare. Dal parcheggio di Acquasparta il Rifugio Carrara è a 5-10 minuti a piedi: controlla prima se è aperto.",
+ storia:"Qui sopra ci sono le cave del marmo di Carrara. Nella Cava dei Poeti, a circa 1300 m, ci sono versi scolpiti nel marmo."},
 {id:"chiantigiana",tipo:"iconica",nome:"La Chiantigiana",strada:"SR222 Chiantigiana",zona:"Chianti e Crete Senesi",lat:43.5842,lng:11.3159,
  tratto:"Firenze (Grassina) – Greve – Castellina – Siena",km:"circa 62 km",quota:"circa 600 m",tornanti:"Pochi, ma curve continue",diff:1,
  carattere:"Curve dolci tra vigneti, uliveti e borghi. Da godere con calma, non da correre.",
