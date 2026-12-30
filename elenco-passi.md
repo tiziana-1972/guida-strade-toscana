@@ -13,7 +13,7 @@ Legenda: ✅ già nella guida · ⚠️ da controllare (vedi nota) · nessun seg
 - Passo del Cerreto ✅
 - Passo della Pradarena ✅
 - Passo dei Carpinelli ✅
-- Valico di Acquasparta ⚠️ non trovato, da verificare il nome
+- Valico di Acquasparta (sopra Carrara, Campocecina) ⚠️ dal bivio della Spolverina la strada è vietata a moto e bici (ordinanza del Comune di Carrara dal 2020, ancora in vigore a giugno 2026): da ricontrollare. Dati di Tiziana: Carrara – SP73dir – Castelpoggio – SP59 – Piazzale dell'Uccelliera (circa 1190 m) – Rotonda di Campocecina, parcheggio di Acquasparta; poi 5-10 minuti a piedi al Rifugio Carrara (circa 1320 m). Punti dissestati, neve e ghiaccio d'inverno, camion di cava. Verso Cava dei Poeti e Foce di Pianza fondo sterrato
 - Passo del Vestito ✅
 - Passo della Focolaccia ⚠️ ci si arriva da strade di cava, non è una strada aperta al traffico
 - Passo di San Pellegrino in Alpe ⚠️ è attaccato al Passo delle Radici: forse meglio un'unica scheda
