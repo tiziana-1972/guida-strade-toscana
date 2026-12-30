@@ -19,7 +19,7 @@ Legenda: ✅ già nella guida · ⚠️ da controllare (vedi nota) · nessun seg
 - Passo di San Pellegrino in Alpe ⚠️ è attaccato al Passo delle Radici: forse meglio un'unica scheda
 - Passo delle Radici ✅
 - Passo della Raticosa ✅
-- Passo di Piastreta ⚠️ non trovato, da verificare il nome
+- Passo di Piastreta ⚠️ trovato (897 m, tra il Passo della Collina e Pracchia), ma le descrizioni della tappa Pracchia – Collina del Sentiero Italia ci arrivano per sentiero: non risulta una strada aperta alle moto (la L.R. Toscana 48/1994 vieta sentieri e mulattiere ai motori in molte zone). Le strade vicine sono già nella guida: Porrettana e Passi delle Piastre e dell'Oppio
 - Passo del Giogo ✅
 - Passo della Futa ✅
 - Passo del Paretaio ✅
