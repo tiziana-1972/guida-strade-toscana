@@ -45,7 +45,6 @@ Legenda: ✅ già nella guida · ⚠️ da controllare (vedi nota) · nessun seg
 - Passo della Consuma ✅
 - Passo del Sugame ✅
 - Valico del Morellino ✅
-- Passo del Cocollo ⚠️ da verificare
 - Passo dei Mandrioli ✅
 - Valico di Montecoronaro ✅
 - Passo della Croce ai Mori ✅
@@ -54,14 +53,10 @@ Legenda: ✅ già nella guida · ⚠️ da controllare (vedi nota) · nessun seg
 - Passo di Frassineto ✅
 - Passo di Bocca Trabaria ⚠️ è tra Umbria e Marche, non in Toscana
 - Passo di Bocca Serriola ⚠️ è tra Umbria e Marche, non in Toscana
-- Passo del Pecorile ⚠️ da verificare
-- Passo della Cava ⚠️ da verificare
 - Passo delle Forche ✅
 - Valico della Foce ✅ (Passo della Foce, Apuane)
 - Passo del Lume Spento ✅
 - Valico del Monte Amiata ✅ (scheda "Monte Amiata")
-- Passo del Cerro ⚠️ da verificare
-- Passo delle Crocette ⚠️ da verificare
 
 ## Possibili aggiunte
 - Valico delle Croci di Calenzano (SP8) ✅

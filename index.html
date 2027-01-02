@@ -448,11 +448,12 @@ function detta(b){
   if (ascolto && ascolto.b===b) { ascolto.chiudi(); return; }
   zitto();
   const campo = document.getElementById('nota-'+b.dataset.detta), esito = campo.nextElementSibling, r = new Ascolto();
-  const prima = campo.value.trimEnd(), testo = b.querySelector('span'), ATTESA = 'Ti ascolto, parla pure…';
+  const prima = campo.value.trimEnd(), testo = b.querySelector('span'), ATTESA = 'Ti ascolto, parla pure…', SCRIVO = 'Scrivo…';
   let partita = false, sentito = false, aperta = true;   // aperta = si accettano ancora parole
   // Il pulsante torna "Detta" subito: certi browser non avvisano mai che la dettatura è finita.
   const riposa = avviso=>{
     clearTimeout(guardia);
+    if (esito.textContent===SCRIVO) esito.textContent = avviso||'';
     if (!ascolto || ascolto.r!==r) return;
     ascolto = null;
     b.setAttribute('aria-pressed','false'); testo.textContent='Detta';
@@ -460,25 +461,33 @@ function detta(b){
   };
   const spegni = ()=>{ aperta = false; try { r.abort(); } catch { /* non era partita */ } };
   // Se non arriva niente lo dice, senza chiudere: potrebbe esserci ancora la richiesta del permesso.
-  const guardia = setTimeout(()=>{ if (!sentito) esito.textContent = partita ? 'Non sento ancora niente. Se stai già parlando, qui la dettatura non funziona: scrivi a mano.' : 'Se il telefono chiede il microfono, consentilo. Se non chiede niente, qui la voce non funziona: apri la guida con Chrome.'; },7000);
+  const guardia = setTimeout(()=>{ if (!sentito) esito.textContent = partita ? 'Parla pure: su questo telefono le parole compaiono quando tocchi “Ho finito”.' : 'Se il telefono chiede il microfono, consentilo. Se non chiede niente, qui la voce non funziona: apri la guida con Chrome.'; },5000);
   r.lang = 'it-IT'; r.interimResults = true;
+  r.continuous = true;   // non si ferma alle pause, e su Android manda le parole mentre si parla
   r.onstart = ()=>{ partita = true; };
   r.onresult = e=>{
     if (!aperta || !campo.isConnected) return;
-    // Su Android ogni risultato può ripetere quello prima: in quel caso lo sostituisce, non si somma.
-    let detto = '';
-    for (const {0:{transcript}} of e.results) { const t = transcript.trim(); detto = t.startsWith(detto) ? t : detto+' '+t; }
+    // Su Android un risultato può ripetere quello prima, più lungo: in quel caso lo sostituisce, non si somma.
+    const pezzi = [], inizia = (t,p)=>t.toLowerCase().startsWith(p.toLowerCase());
+    for (const {0:{transcript}} of e.results) {
+      const t = transcript.trim(); if (!t) continue;
+      if (inizia(t,pezzi.join(' '))) pezzi.length = 0; else if (inizia(t,pezzi[pezzi.length-1])) pezzi.pop();
+      pezzi.push(t);
+    }
+    const detto = pezzi.join(' ');
     if (!detto) return;
     sentito = true;
     campo.value = (prima ? prima+' '+detto : detto[0].toUpperCase()+detto.slice(1)).slice(0,5000);
+    campo.scrollTop = campo.scrollHeight;
     campo.dispatchEvent(new Event('input',{bubbles:true}));
   };
   r.onerror = e=>{ if (e.error!=='aborted') riposa(NON_SENTO[e.error]||'La dettatura si è interrotta. Riprova.'); };
   r.onend = ()=>riposa(sentito ? '' : NON_SENTO['no-speech']);
   ascolto = { r, b, spegni:()=>{ riposa(); spegni(); }, chiudi:()=>{
     riposa(partita || sentito ? '' : SORDO);
+    if (partita && !sentito) esito.textContent = SCRIVO;
     try { r.stop(); } catch { /* non era partita */ }
-    setTimeout(spegni,2000);   // il tempo di ricevere le ultime parole
+    setTimeout(()=>{ spegni(); if (esito.textContent===SCRIVO) esito.textContent = NON_SENTO['no-speech']; },6000);   // il tempo di ricevere le ultime parole
   } };
   b.setAttribute('aria-pressed','true'); testo.textContent='Ho finito'; esito.textContent=ATTESA;
   try { r.start(); } catch { riposa(SORDO); }
